@@ -1,9 +1,8 @@
-
 'use strict';
 
 const $ = id => document.getElementById(id);
 
-/* ================ CALCULATOR ================ */
+/* CALCULATOR */
 
 let expression = '';
 let answer = 0;
@@ -33,7 +32,9 @@ function clearAll() {
 }
 
 function factorial(n) {
-  if (!Number.isInteger(n) || n < 0 || n > 170) throw Error('Invalid factorial');
+  if (!Number.isInteger(n) || n < 0 || n > 170) {
+    throw Error('Invalid factorial');
+  }
 
   let result = 1;
   for (let i = 2; i <= n; i++) result *= i;
@@ -57,7 +58,6 @@ function calculate(source) {
   s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
 
   let previous;
-
   do {
     previous = s;
     s = s.replace(/(\d+(?:\.\d+)?|\([^()]*\))!/g, 'factorial($1)');
@@ -135,16 +135,13 @@ function calculateResult() {
 
   try {
     const value = calculate(expression);
-
     if (!Number.isFinite(value)) throw Error('Not a number');
 
     answer = value;
-
     const shown = String(Number(value.toFixed(10)));
 
     $('result').textContent = shown;
     $('status').textContent = 'CALCULATION COMPLETE';
-
     saveHistory(expression, shown);
 
     if (Math.abs(value - 69) < 1e-9) {
@@ -156,12 +153,8 @@ function calculateResult() {
   }
 }
 
-/* Calculator buttons */
-
 document.querySelectorAll('[data-value]').forEach(button => {
-  button.addEventListener('click', () => {
-    insert(button.dataset.value);
-  });
+  button.addEventListener('click', () => insert(button.dataset.value));
 });
 
 document.querySelectorAll('[data-action]').forEach(button => {
@@ -183,7 +176,6 @@ document.querySelectorAll('[data-action]').forEach(button => {
     }
 
     if (action === 'memory-recall') insert(String(memory));
-
     if (action === 'memory-clear') memory = 0;
   });
 });
@@ -198,7 +190,7 @@ $('rockOverlay').querySelector('[data-close="rock"]')
     $('rockOverlay').classList.remove('show');
   });
 
-/* ================ PAGE TABS ================ */
+/* PAGE TABS */
 
 document.querySelectorAll('[data-view]').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -215,7 +207,7 @@ document.querySelectorAll('[data-view]').forEach(tab => {
   });
 });
 
-/* ================ ENDGAME ================ */
+/* ENDGAME */
 
 const canvas = $('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -237,23 +229,6 @@ let gameRunning = false;
 let endTimer = null;
 let gameTick = 0;
 
-/* Character image attempts.
-   If an image cannot load, the game draws a fallback character. */
-
-const ironImage = new Image();
-const thanosImage = new Image();
-
-ironImage.onload = drawGame;
-ironImage.onerror = drawGame;
-thanosImage.onload = drawGame;
-thanosImage.onerror = drawGame;
-
-ironImage.src =
-  'https://commons.wikimedia.org/wiki/Special:FilePath/Iron_man.JPG';
-
-thanosImage.src =
-  'https://commons.wikimedia.org/wiki/Special:FilePath/Thanos.png';
-
 function same(a, b) {
   return a.x === b.x && a.y === b.y;
 }
@@ -267,7 +242,6 @@ function randomSpot() {
       x: Math.floor(Math.random() * CELLS),
       y: Math.floor(Math.random() * CELLS)
     };
-
     attempts++;
   } while (
     attempts < 500 &&
@@ -280,6 +254,8 @@ function randomSpot() {
 
   return p;
 }
+
+/* IRON MAN FIGURE */
 
 function drawFallbackIron(x, y) {
   ctx.fillStyle = '#b51d2a';
@@ -296,6 +272,8 @@ function drawFallbackIron(x, y) {
   ctx.fillRect(x + 12, y + 16, 6, 5);
 }
 
+/* THANOS FIGURE */
+
 function drawFallbackThanos(x, y) {
   ctx.fillStyle = '#60328c';
   ctx.fillRect(x + 5, y + 10, 20, 16);
@@ -307,23 +285,11 @@ function drawFallbackThanos(x, y) {
   ctx.fillRect(x + 8, y + 8, 14, 4);
 }
 
-function drawCharacter(img, position, fallback) {
+function drawCharacter(position, fallback) {
   const x = position.x * CELL;
   const y = position.y * CELL;
 
-  ctx.save();
-
-  ctx.beginPath();
-  ctx.rect(x + 2, y + 2, 26, 26);
-  ctx.clip();
-
-  if (img.complete && img.naturalWidth > 0) {
-    ctx.drawImage(img, x + 2, y + 2, 26, 26);
-  } else {
-    fallback(x, y);
-  }
-
-  ctx.restore();
+  fallback(x, y);
 
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 1.5;
@@ -364,7 +330,6 @@ function drawGame() {
 
   stones.forEach((stone, i) => {
     ctx.fillStyle = colors[i % colors.length];
-
     ctx.beginPath();
     ctx.arc(
       stone.x * CELL + 15,
@@ -374,13 +339,12 @@ function drawGame() {
       Math.PI * 2
     );
     ctx.fill();
-
     ctx.strokeStyle = '#ffffff';
     ctx.stroke();
   });
 
-  drawCharacter(ironImage, iron, drawFallbackIron);
-  drawCharacter(thanosImage, thanos, drawFallbackThanos);
+  drawCharacter(iron, drawFallbackIron);
+  drawCharacter(thanos, drawFallbackThanos);
 }
 
 function updateScores() {
@@ -389,6 +353,8 @@ function updateScores() {
 }
 
 function aim(dir) {
+  if (!gameRunning) return;
+
   if (dir === 'up') direction = { x: 0, y: -1 };
   if (dir === 'down') direction = { x: 0, y: 1 };
   if (dir === 'left') direction = { x: -1, y: 0 };
@@ -424,24 +390,42 @@ function moveThanos() {
   }
 }
 
-function collectStones() {
-  let index = stones.findIndex(stone => same(stone, iron));
+/*
+  Returns:
+  true  = Iron Man wins
+  false = Thanos wins
+  null  = game continues
 
-  if (index !== -1) {
-    stones.splice(index, 1);
+  If both reach six on the same tick, Thanos wins.
+*/
+
+function collectStones() {
+  const ironIndex = stones.findIndex(stone => same(stone, iron));
+  const thanosAtStone = stones.some(stone => same(stone, thanos));
+
+  if (ironIndex !== -1) {
+    stones.splice(ironIndex, 1);
     ironScore++;
-    stones.push(randomSpot());
   }
 
-  index = stones.findIndex(stone => same(stone, thanos));
+  if (thanosAtStone) {
+    const thanosIndex = stones.findIndex(stone => same(stone, thanos));
 
-  if (index !== -1) {
-    stones.splice(index, 1);
-    thanosScore++;
-    stones.push(randomSpot());
+    if (thanosIndex !== -1) {
+      stones.splice(thanosIndex, 1);
+      thanosScore++;
+    }
   }
 
   updateScores();
+
+  if (thanosScore >= 6) return false;
+  if (ironScore >= 6) return true;
+
+  if (ironIndex !== -1) stones.push(randomSpot());
+  if (thanosAtStone) stones.push(randomSpot());
+
+  return null;
 }
 
 function showEndgame(ironWon) {
@@ -449,7 +433,6 @@ function showEndgame(ironWon) {
 
   clearInterval(gameTimer);
   clearTimeout(endTimer);
-
   gameTimer = null;
 
   $('gameOver').classList.add('show');
@@ -474,21 +457,16 @@ function gameStep() {
   iron.x = (iron.x + direction.x + CELLS) % CELLS;
   iron.y = (iron.y + direction.y + CELLS) % CELLS;
 
-  /* Thanos moves once every two turns. */
   if (gameTick % 2 === 0) {
     moveThanos();
   }
 
-  collectStones();
+  const ironWon = collectStones();
   drawGame();
 
-  if (ironScore >= 6) {
-    showEndgame(true);
+  if (ironWon !== null) {
+    showEndgame(ironWon);
     return;
-  }
-
-  if (thanosScore >= 6) {
-    showEndgame(false);
   }
 }
 
@@ -537,7 +515,7 @@ document.querySelectorAll('[data-dir]').forEach(button => {
   });
 });
 
-/* Keyboard controls */
+/* KEYBOARD CONTROLS */
 
 document.addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
@@ -581,7 +559,7 @@ document.addEventListener('keydown', event => {
   }
 });
 
-/* Initial setup */
+/* INITIAL SETUP */
 
 updateDisplay();
 updateScores();
