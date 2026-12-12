@@ -1,612 +1,519 @@
-(() => {
-  'use strict';
 
-  const $ = id => document.getElementById(id);
-  const expressionEl = $('expression');
-  const resultEl = $('result');
-  const statusEl = $('status');
+const $ = id => document.getElementById(id);
 
-  let expression = '';
-  let answer = 0;
-  let memory = 0;
-  let degrees = true;
-  let history = [];
+const expressionEl = $('expression');
+const resultEl = $('result');
+const statusEl = $('status');
+const keysEl = $('keys');
 
-  function insert(value) {
-    if (['ERROR', 'FIGHT', 'FUCK YOU'].includes(resultEl.textContent)) {
-      resultEl.textContent = '0';
-    }
-    expression += value;
-    expressionEl.textContent = expression;
+let expression = '';
+let answer = 0;
+let memory = 0;
+let degrees = true;
+let history = [];
+
+function updateDisplay() {
+  expressionEl.textContent = expression || '0';
+}
+
+function insert(value) {
+  if (['ERROR', 'FIGHT', 'FUCK YOU'].includes(resultEl.textContent)) {
+    resultEl.textContent = '0';
+  }
+  expression += value;
+  updateDisplay();
+}
+
+function clearAll() {
+  expression = '';
+  resultEl.textContent = '0';
+  statusEl.textContent = 'READY';
+  updateDisplay();
+}
+
+function factorial(n) {
+  if (!Number.isInteger(n) || n < 0 || n > 170) {
+    throw new Error('Invalid factorial');
+  }
+  let result = 1;
+  for (let i = 2; i <= n; i++) result *= i;
+  return result;
+}
+
+function calculate(source) {
+  let s = source
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/−/g, '-')
+    .replace(/π/g, 'pi')
+    .replace(/\bAns\b/g, String(answer))
+    .replace(/\bpi\b/g, 'Math.PI')
+    .replace(/\be\b/g, 'Math.E');
+
+  if (!/^[0-9+\-*/().,%!\sA-Za-z]+$/.test(s)) {
+    throw new Error('Invalid input');
   }
 
-  function factorial(n) {
-    if (!Number.isInteger(n) || n < 0 || n > 170) {
-      throw Error('Factorial range');
-    }
-    let v = 1;
-    for (let i = 2; i <= n; i++) v *= i;
-    return v;
+  s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+  s = s.replace(/(\d+(?:\.\d+)?)!/g, 'factorial($1)');
+  s = s.replace(/\^/g, '**');
+
+  const toAngle = x => degrees ? x * Math.PI / 180 : x;
+  const fromAngle = x => degrees ? x * 180 / Math.PI : x;
+
+  const funcs = {
+    sin: x => Math.sin(toAngle(x)),
+    cos: x => Math.cos(toAngle(x)),
+    tan: x => Math.tan(toAngle(x)),
+    asin: x => fromAngle(Math.asin(x)),
+    acos: x => fromAngle(Math.acos(x)),
+    atan: x => fromAngle(Math.atan(x)),
+    sqrt: Math.sqrt,
+    log: Math.log10,
+    ln: Math.log,
+    abs: Math.abs,
+    factorial
+  };
+
+  s = s.replace(/\b(sin|cos|tan|asin|acos|atan|sqrt|log|ln|abs)\b/g, 'funcs.$1');
+
+  return Function('funcs', 'factorial', '"use strict"; return (' + s + ')')(funcs, factorial);
+}
+
+function showRock() {
+  const overlay = $('rockOverlay');
+  if (overlay) overlay.classList.add('show');
+}
+
+function calculateResult() {
+  if (!expression.trim()) return;
+
+  const normalized = expression.replace(/\s/g, '').replace(/×/g, '*').replace(/÷/g, '/');
+
+  if (normalized === '1+1') {
+    resultEl.textContent = 'FIGHT';
+    statusEl.textContent = 'CALCULATION COMPLETE';
+    saveHistory('FIGHT');
+    return;
   }
 
-  function evaluate(source) {
-    let s = source.replace(/×/g, '*')
-      .replace(/÷/g, '/')
-      .replace(/−/g, '-')
-      .replace(/π/g, 'pi');
-
-    if (!/^[0-9+\-*/().,%!\sA-Za-zπ√×÷−]+$/.test(source)) {
-      throw Error('Invalid input');
-    }
-
-    s = s.replace(/\bAns\b/g, `(${answer})`)
-      .replace(/\bpi\b/g, String(Math.PI))
-      .replace(/\be\b/g, String(Math.E));
-
-    s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)')
-      .replace(/(\d+(?:\.\d+)?)!/g, 'fact($1)')
-      .replace(/\^/g, '**');
-
-    const toRad = x => degrees ? x * Math.PI / 180 : x;
-    const fromRad = x => degrees ? x * 180 / Math.PI : x;
-
-    const funcs = {
-      sin: x => Math.sin(toRad(x)),
-      cos: x => Math.cos(toRad(x)),
-      tan: x => Math.tan(toRad(x)),
-      asin: x => fromRad(Math.asin(x)),
-      acos: x => fromRad(Math.acos(x)),
-      atan: x => fromRad(Math.atan(x)),
-      sqrt: Math.sqrt,
-      log: Math.log10,
-      ln: Math.log,
-      abs: Math.abs,
-      fact: factorial
-    };
-
-    for (const name of Object.keys(funcs)) {
-      s = s.replace(
-        new RegExp('\\b' + name + '\\s*\\(', 'g'),
-        'F_' + name + '('
-      );
-    }
-
-    if (!/^[0-9+\-*/().,\sA-Za-z_]*$/.test(s)) {
-      throw Error('Invalid input');
-    }
-
-    const fn = new Function(
-      ...Object.keys(funcs).map(n => 'F_' + n),
-      'return (' + s + ');'
-    );
-
-    const result = fn(...Object.values(funcs));
-
-    if (typeof result !== 'number' || !Number.isFinite(result)) {
-      throw Error('Math error');
-    }
-
-    return Number.parseFloat(result.toPrecision(12));
+  if (normalized === '1+2') {
+    resultEl.textContent = 'FUCK YOU';
+    statusEl.textContent = 'CALCULATION COMPLETE';
+    saveHistory('FUCK YOU');
+    return;
   }
 
-  function escapeHtml(s) {
-    return s.replace(/[&<>"']/g, c => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    }[c]));
-  }
-
-  function renderHistory() {
-    $('historyList').innerHTML = history.length
-      ? history.map(x => '<div class="history-item">' + escapeHtml(x) + '</div>').join('')
-      : 'No calculations yet.';
-  }
-
-  function showRock() {
-    const el = $('rockOverlay');
-    el.classList.add('show');
-    el.setAttribute('aria-hidden', 'false');
-  }
-
-  function calculate() {
-    if (!expression.trim()) return;
-
-    const raw = expression.replace(/\s/g, '');
-    const normalized = raw.replace(/×/g, '*')
-      .replace(/÷/g, '/')
-      .replace(/−/g, '-');
-
-    if (normalized === '1+1') {
-      resultEl.textContent = 'FIGHT';
-      history.unshift('1 + 1 = FIGHT');
-      expression = '';
-      expressionEl.textContent = '';
-      renderHistory();
-      return;
-    }
-
-    if (normalized === '1+2') {
-      resultEl.textContent = 'FUCK YOU';
-      history.unshift('1 + 2 = FUCK YOU');
-      expression = '';
-      expressionEl.textContent = '';
-      renderHistory();
-      return;
-    }
-
-    const meme = new Set([
-      '70-1', '60+9', '23*3', '138/2', '80-11', '7*10-1'
-    ]);
-
-    try {
-      if (meme.has(normalized)) {
-        answer = 69;
-        resultEl.textContent = '69';
-        history.unshift(raw + ' = 69');
-        expression = '';
-        expressionEl.textContent = '';
-        renderHistory();
-        showRock();
-        return;
-      }
-
-      const result = evaluate(expression);
-      answer = result;
-      resultEl.textContent = String(result);
-      history.unshift(expression + ' = ' + result);
-      history = history.slice(0, 12);
-      expression = '';
-      expressionEl.textContent = '';
-      statusEl.textContent = 'CALCULATED';
-      renderHistory();
-    } catch (err) {
-      resultEl.textContent = 'ERROR';
-      statusEl.textContent = 'CHECK EXPRESSION';
-    }
-  }
-
-  $('keys').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-
-    const a = b.dataset.action;
-    const v = b.dataset.insert;
-
-    if (v !== undefined) {
-      insert(v);
-      return;
-    }
-
-    if (a === 'equals') calculate();
-
-    if (a === 'clear') {
-      expression = '';
-      expressionEl.textContent = '';
-      resultEl.textContent = '0';
-      statusEl.textContent = 'CLEARED';
-    }
-
-    if (a === 'backspace') {
-      expression = expression.slice(0, -1);
-      expressionEl.textContent = expression;
-    }
-
-    if (a === 'sign') {
-      expression = expression ? '-(' + expression + ')' : '-';
-      expressionEl.textContent = expression;
-    }
-  });
-
-  document.querySelector('.utility-row').addEventListener('click', e => {
-    const a = e.target.closest('button')?.dataset.action;
-    if (!a) return;
-
-    if (a === 'angle') {
-      degrees = !degrees;
-      $('angleBtn').textContent = degrees ? 'DEG' : 'RAD';
-      statusEl.textContent = degrees ? 'DEG MODE' : 'RAD MODE';
-    }
-
-    if (a === 'memory-clear') memory = 0;
-    if (a === 'memory-recall') insert(String(memory));
-
-    if (a === 'memory-add') {
-      try {
-        memory += expression ? evaluate(expression) : (Number(resultEl.textContent) || 0);
-        statusEl.textContent = 'MEMORY STORED';
-      } catch {}
-    }
-
-    if (a === 'history') {
-      $('historyPanel').classList.toggle('hidden');
-    }
-  });
-
-  $('historyPanel').addEventListener('click', e => {
-    if (e.target.closest('[data-action="history-close"]')) {
-      $('historyPanel').classList.add('hidden');
-    }
-  });
-
-  document.querySelector('.tabs').addEventListener('click', e => {
-    const b = e.target.closest('[data-view]');
-    if (!b) return;
-
-    document.querySelectorAll('.tab').forEach(x => {
-      x.classList.toggle('active', x === b);
-    });
-
-    $('calcView').classList.toggle('hidden', b.dataset.view !== 'calc');
-    $('gameView').classList.toggle('hidden', b.dataset.view !== 'game');
-  });
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === '=') {
-      e.preventDefault();
-      calculate();
-    } else if (e.key === 'Backspace') {
-      expression = expression.slice(0, -1);
-      expressionEl.textContent = expression;
-    } else if (e.key === 'Escape') {
-      expression = '';
-      expressionEl.textContent = '';
-      resultEl.textContent = '0';
-    } else if (/^[0-9.+\-*/()%]$/.test(e.key)) {
-      insert(e.key);
-    }
-  });
-
-  // ENDGAME GAME
-  const canvas = $('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  const N = 12;
-  const CELL = 30;
-
-  const stoneColors = [
-    '#25a9ff', '#ffe34d', '#ff4141',
-    '#b65cff', '#36e078', '#ff9d36'
+  const rockAnswers = [
+    '70-1',
+    '60+9',
+    '23*3',
+    '138/2',
+    '80-11',
+    '7*10-1'
   ];
 
-  let hero = {x: 2, y: 2};
-  let thanos = {x: 9, y: 9};
-  let stone = null;
-  let heroStones = 0;
-  let thanosStones = 0;
-  let running = false;
-  let tick = null;
-  let dir = {x: 1, y: 0};
-  let gameResultTimer = null;
-  let shots = [];
-  let slowTicks = 0;
-  let fireCooldown = 0;
+  try {
+    const value = calculate(expression);
 
-  function same(a, b) {
-    return a.x === b.x && a.y === b.y;
+    if (!Number.isFinite(value)) throw new Error('Math error');
+
+    answer = value;
+    resultEl.textContent = Number(value.toFixed(10)).toString();
+    statusEl.textContent = 'CALCULATION COMPLETE';
+
+    if (rockAnswers.includes(normalized) || Math.abs(value - 69) < 0.0000001) {
+      showRock();
+    }
+
+    saveHistory(resultEl.textContent);
+  } catch (error) {
+    resultEl.textContent = 'ERROR';
+    statusEl.textContent = 'INVALID CALCULATION';
   }
+}
 
-  function randomStone() {
-    let p;
-    do {
-      p = {
-        x: Math.floor(Math.random() * N),
-        y: Math.floor(Math.random() * N)
-      };
-    } while (same(p, hero) || same(p, thanos));
-    return p;
+function saveHistory(value) {
+  history.unshift({ expression, value });
+  history = history.slice(0, 12);
+
+  const list = $('historyList');
+  if (list) {
+    list.innerHTML = '';
+    history.forEach(item => {
+      const row = document.createElement('div');
+      row.textContent = item.expression + ' = ' + item.value;
+      list.appendChild(row);
+    });
   }
+}
 
-  function rounded(x, y, w, h, r, color) {
-    ctx.fillStyle = color;
+document.querySelectorAll('[data-value]').forEach(button => {
+  button.addEventListener('click', () => insert(button.dataset.value));
+});
+
+document.querySelectorAll('[data-action]').forEach(button => {
+  button.addEventListener('click', () => {
+    const action = button.dataset.action;
+
+    if (action === 'clear') clearAll();
+    if (action === 'delete') {
+      expression = expression.slice(0, -1);
+      updateDisplay();
+    }
+    if (action === 'equals') calculateResult();
+    if (action === 'memory-add') memory += Number(resultEl.textContent) || 0;
+    if (action === 'memory-recall') insert(String(memory));
+    if (action === 'memory-clear') memory = 0;
+  });
+});
+
+document.addEventListener('keydown', event => {
+  if (/^[0-9.+\-*/()%!]$/.test(event.key)) insert(event.key);
+  if (event.key === 'Enter' || event.key === '=') calculateResult();
+  if (event.key === 'Backspace') {
+    expression = expression.slice(0, -1);
+    updateDisplay();
+  }
+  if (event.key === 'Escape') clearAll();
+});
+
+const angleButton = $('angleBtn');
+if (angleButton) {
+  angleButton.addEventListener('click', () => {
+    degrees = !degrees;
+    angleButton.textContent = degrees ? 'DEG' : 'RAD';
+  });
+}
+
+document.querySelectorAll('[data-view]').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const view = tab.dataset.view;
+    $('calcView')?.classList.toggle('hidden', view !== 'calc');
+    $('gameView')?.classList.toggle('hidden', view !== 'game');
+  });
+});
+
+document.querySelectorAll('[data-close="rock"]').forEach(button => {
+  button.addEventListener('click', () => $('rockOverlay')?.classList.remove('show'));
+});
+
+/* ENDGAME */
+
+const canvas = $('gameCanvas');
+const ctx = canvas?.getContext('2d');
+
+const SIZE = 12;
+const CELL = 30;
+
+let iron = { x: 1, y: 1 };
+let thanos = { x: 10, y: 10 };
+let stones = [];
+let collected = 0;
+let direction = { x: 1, y: 0 };
+let blast = null;
+let fireCooldown = 0;
+let slowTicks = 0;
+let tick = null;
+let gameRunning = false;
+
+function randomCell() {
+  return {
+    x: Math.floor(Math.random() * SIZE),
+    y: Math.floor(Math.random() * SIZE)
+  };
+}
+
+function newStone() {
+  let p;
+  do {
+    p = randomCell();
+  } while (
+    (p.x === iron.x && p.y === iron.y) ||
+    (p.x === thanos.x && p.y === thanos.y) ||
+    stones.some(s => s.x === p.x && s.y === p.y)
+  );
+  return p;
+}
+
+function drawIronMan() {
+  const x = iron.x * CELL;
+  const y = iron.y * CELL;
+
+  ctx.fillStyle = '#d71920';
+  ctx.fillRect(x + 5, y + 4, 20, 23);
+
+  ctx.fillStyle = '#f5c542';
+  ctx.fillRect(x + 9, y + 7, 12, 7);
+  ctx.fillRect(x + 10, y + 18, 10, 5);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x + 10, y + 9, 4, 2);
+  ctx.fillRect(x + 16, y + 9, 4, 2);
+}
+
+function drawThanos() {
+  const x = thanos.x * CELL;
+  const y = thanos.y * CELL;
+
+  ctx.fillStyle = '#7136a5';
+  ctx.fillRect(x + 5, y + 4, 20, 23);
+
+  ctx.fillStyle = '#e2b84d';
+  ctx.fillRect(x + 8, y + 7, 14, 5);
+  ctx.fillRect(x + 10, y + 19, 10, 5);
+}
+
+function drawStones() {
+  const colors = ['#36d9ff', '#9c50ff', '#e94a55', '#54e078', '#f5c542', '#ff8b35'];
+
+  stones.forEach((stone, index) => {
+    ctx.fillStyle = colors[index % colors.length];
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
+    ctx.arc(stone.x * CELL + 15, stone.y * CELL + 15, 7, 0, Math.PI * 2);
     ctx.fill();
-  }
-
-  function drawIronMan(x, y) {
-    const cx = x * CELL + 15;
-    const cy = y * CELL + 15;
-
-    ctx.save();
-    ctx.shadowColor = '#ff4a2d';
-    ctx.shadowBlur = 13;
-
-    rounded(cx - 9, cy - 10, 18, 21, 5, '#c52d25');
-    rounded(cx - 7, cy - 15, 14, 11, 4, '#e4a33c');
-
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#9ff5ff';
-    ctx.fillRect(cx - 5, cy - 10, 3, 2);
-    ctx.fillRect(cx + 2, cy - 10, 3, 2);
-
-    ctx.fillStyle = '#f7d56a';
-    ctx.fillRect(cx - 3, cy - 2, 6, 7);
-
-    ctx.fillStyle = '#ffcf72';
-    ctx.fillRect(cx - 12, cy - 7, 4, 12);
-    ctx.fillRect(cx + 8, cy - 7, 4, 12);
-
-    ctx.restore();
-  }
-
-  function drawThanos(x, y) {
-    const cx = x * CELL + 15;
-    const cy = y * CELL + 15;
-
-    ctx.save();
-    ctx.shadowColor = '#a86aff';
-    ctx.shadowBlur = 13;
-
-    rounded(cx - 10, cy - 8, 20, 19, 5, '#56308e');
-    rounded(cx - 8, cy - 15, 16, 13, 5, '#9870c4');
-
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#f6d66d';
-    ctx.fillRect(cx - 6, cy - 8, 4, 2);
-    ctx.fillRect(cx + 2, cy - 8, 4, 2);
-
-    ctx.fillStyle = '#c9a2e8';
-    ctx.fillRect(cx - 3, cy - 2, 6, 7);
-
-    ctx.restore();
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, 360, 360);
-    ctx.fillStyle = '#030a10';
-    ctx.fillRect(0, 0, 360, 360);
-
-    ctx.strokeStyle = '#102a39';
-    ctx.lineWidth = .7;
-
-    for (let i = 0; i <= N; i++) {
-      ctx.beginPath();
-      ctx.moveTo(i * CELL, 0);
-      ctx.lineTo(i * CELL, 360);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(0, i * CELL);
-      ctx.lineTo(360, i * CELL);
-      ctx.stroke();
-    }
-
-    if (stone) {
-      ctx.fillStyle = stoneColors[(heroStones + thanosStones) % 6];
-      ctx.shadowColor = ctx.fillStyle;
-      ctx.shadowBlur = 16;
-
-      ctx.beginPath();
-      ctx.moveTo(stone.x * CELL + 15, stone.y * CELL + 5);
-      ctx.lineTo(stone.x * CELL + 25, stone.y * CELL + 15);
-      ctx.lineTo(stone.x * CELL + 15, stone.y * CELL + 25);
-      ctx.lineTo(stone.x * CELL + 5, stone.y * CELL + 15);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.shadowBlur = 0;
-    }
-
-    shots.forEach(q => {
-      ctx.save();
-      ctx.fillStyle = '#ff7a22';
-      ctx.shadowColor = '#ff4b16';
-      ctx.shadowBlur = 18;
-      ctx.beginPath();
-      ctx.arc(q.x * CELL + 15, q.y * CELL + 15, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-
-    drawIronMan(hero.x, hero.y);
-    drawThanos(thanos.x, thanos.y);
-
-    $('stoneCount').textContent =
-      'IRON MAN ' + heroStones + ' · THANOS ' + thanosStones +
-      ' / 6' + (slowTicks > 0 ? ' · SLOWED' : '');
-
-    $('fireButton').disabled = !running || fireCooldown > 0;
-    $('fireButton').textContent =
-      fireCooldown > 0 ? 'RECHARGING…' : '🔥 FIRE REPULSOR';
-  }
-
-  function showGameOver(won) {
-    running = false;
-    clearInterval(tick);
-    clearTimeout(gameResultTimer);
-
-    const overlay = $('gameOver');
-    const snap = $('snapScene');
-    const rdj = $('rdjScene');
-    const iron = $('ironWinScene');
-
-    overlay.classList.add('show');
-    overlay.setAttribute('aria-hidden', 'false');
-
-    snap.classList.toggle('hidden', won);
-    rdj.classList.add('hidden');
-    iron.classList.toggle('hidden', !won);
-
-    if (won) {
-      $('gameMessage').textContent = 'IRON MAN GOT THE STONES FIRST!';
-    } else {
-      $('gameMessage').textContent = 'THANOS COLLECTED ALL SIX STONES.';
-
-      gameResultTimer = setTimeout(() => {
-        snap.classList.add('hidden');
-        rdj.classList.remove('hidden');
-      }, 1900);
-    }
-  }
-
-  function moveThanos() {
-    if (!stone) return;
-
-    const dx = stone.x - thanos.x;
-    const dy = stone.y - thanos.y;
-
-    if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
-      thanos.x += Math.sign(dx);
-    } else if (dy !== 0) {
-      thanos.y += Math.sign(dy);
-    } else if (dx !== 0) {
-      thanos.x += Math.sign(dx);
-    }
-  }
-
-  function step() {
-    hero.x = Math.max(0, Math.min(N - 1, hero.x + dir.x));
-    hero.y = Math.max(0, Math.min(N - 1, hero.y + dir.y));
-
-    if (stone && same(hero, stone)) {
-      heroStones++;
-      if (heroStones >= 6) {
-        draw();
-        showGameOver(true);
-        return;
-      }
-      stone = randomStone();
-    }
-
-    if (fireCooldown > 0) fireCooldown--;
-
-    shots = shots.filter(q => {
-      const dx = thanos.x - q.x;
-      const dy = thanos.y - q.y;
-
-      if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) {
-        slowTicks = 18;
-        $('gameMessage').textContent = 'REPULSOR HIT! THANOS IS SLOWED!';
-        return false;
-      }
-
-      if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
-        q.x += Math.sign(dx);
-      } else if (dy !== 0) {
-        q.y += Math.sign(dy);
-      }
-
-      return q.x >= 0 && q.x < N && q.y >= 0 && q.y < N;
-    });
-
-    if (slowTicks > 0) {
-      slowTicks--;
-    } else {
-      moveThanos();
-    }
-
-    if (stone && same(thanos, stone)) {
-      thanosStones++;
-
-      if (thanosStones >= 6) {
-        draw();
-        showGameOver(false);
-        return;
-      }
-
-      stone = randomStone();
-    }
-
-    if (same(hero, thanos)) {
-      draw();
-      showGameOver(true);
-      return;
-    }
-
-    draw();
-  }
-
-  function fire() {
-    if (!running || fireCooldown > 0) return;
-
-    shots.push({x: hero.x, y: hero.y});
-    fireCooldown = 8;
-
-    $('gameMessage').textContent = 'REPULSOR BLAST LAUNCHED!';
-    draw();
-  }
-
-  function start() {
-    clearInterval(tick);
-    clearTimeout(gameResultTimer);
-
-    $('gameOver').classList.remove('show');
-    $('gameOver').setAttribute('aria-hidden', 'true');
-
-    hero = {x: 2, y: 2};
-    thanos = {x: 9, y: 9};
-    dir = {x: 1, y: 0};
-
-    heroStones = 0;
-    thanosStones = 0;
-    shots = [];
-    slowTicks = 0;
-    fireCooldown = 0;
-
-    stone = randomStone();
-    running = true;
-
-    $('gameMessage').textContent =
-      'CHASE THANOS. TAP FIRE TO SLOW HIM DOWN.';
-
-    draw();
-    tick = setInterval(step, 115);
-  }
-
-  function setDir(d) {
-    const map = {
-      up: {x: 0, y: -1},
-      down: {x: 0, y: 1},
-      left: {x: -1, y: 0},
-      right: {x: 1, y: 0}
-    };
-
-    if (map[d]) dir = map[d];
-  }
-
-  $('startGame').addEventListener('click', start);
-  $('fireButton').addEventListener('click', fire);
-
-  document.querySelector('.dpad').addEventListener('click', e => {
-    const b = e.target.closest('[data-dir]');
-    if (b) setDir(b.dataset.dir);
   });
+}
 
-  document.addEventListener('keydown', e => {
-    const m = {
-      ArrowUp: 'up',
-      w: 'up',
-      ArrowDown: 'down',
-      s: 'down',
-      ArrowLeft: 'left',
-      a: 'left',
-      ArrowRight: 'right',
-      d: 'right'
-    };
+function drawBlast() {
+  if (!blast) return;
 
-    if (m[e.key] && running) {
-      e.preventDefault();
-      setDir(m[e.key]);
-    }
-  });
+  ctx.fillStyle = '#ff7b19';
+  ctx.beginPath();
+  ctx.arc(blast.x * CELL + 15, blast.y * CELL + 15, 10, 0, Math.PI * 2);
+  ctx.fill();
 
-  function closeOverlay(id) {
-    $(id).classList.remove('show');
-    $(id).setAttribute('aria-hidden', 'true');
+  ctx.fillStyle = '#fff3a0';
+  ctx.beginPath();
+  ctx.arc(blast.x * CELL + 15, blast.y * CELL + 15, 5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function draw() {
+  if (!ctx) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#07111f';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = '#12334a';
+  for (let i = 0; i <= SIZE; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * CELL, 0);
+    ctx.lineTo(i * CELL, canvas.height);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, i * CELL);
+    ctx.lineTo(canvas.width, i * CELL);
+    ctx.stroke();
   }
 
-  document.querySelectorAll('[data-close="rock"]').forEach(b => {
-    b.addEventListener('click', () => closeOverlay('rockOverlay'));
-  });
+  drawStones();
+  drawBlast();
+  drawIronMan();
+  drawThanos();
+}
 
-  $('rockOverlay').addEventListener('click', e => {
-    if (e.target.id === 'rockOverlay') closeOverlay('rockOverlay');
-  });
+function moveToward(from, to) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
 
-  $('playAgain').addEventListener('click', start);
-  $('closeGameOver').addEventListener('click', () => closeOverlay('gameOver'));
+  if (Math.abs(dx) > Math.abs(dy)) {
+    from.x += Math.sign(dx);
+  } else if (dy !== 0) {
+    from.y += Math.sign(dy);
+  } else if (dx !== 0) {
+    from.x += Math.sign(dx);
+  }
 
+  from.x = Math.max(0, Math.min(SIZE - 1, from.x));
+  from.y = Math.max(0, Math.min(SIZE - 1, from.y));
+}
+
+function fireRepulsor() {
+  if (!gameRunning || fireCooldown > 0 || blast) return;
+
+  blast = {
+    x: iron.x,
+    y: iron.y,
+    dx: direction.x,
+    dy: direction.y
+  };
+
+  fireCooldown = 8;
+  updateFireButton();
+}
+
+function updateFireButton() {
+  const button = $('fireButton');
+  if (!button) return;
+
+  button.textContent = fireCooldown > 0 ? 'RECHARGING…' : 'FIRE REPULSOR';
+  button.disabled = fireCooldown > 0 || !gameRunning;
+}
+
+function moveBlast() {
+  if (!blast) return;
+
+  blast.x += blast.dx;
+  blast.y += blast.dy;
+
+  if (blast.x === thanos.x && blast.y === thanos.y) {
+    slowTicks = 18;
+    blast = null;
+    return;
+  }
+
+  if (
+    blast.x < 0 || blast.x >= SIZE ||
+    blast.y < 0 || blast.y >= SIZE
+  ) {
+    blast = null;
+  }
+}
+
+function step() {
+  if (!gameRunning) return;
+
+  iron.x += direction.x;
+  iron.y += direction.y;
+
+  iron.x = Math.max(0, Math.min(SIZE - 1, iron.x));
+  iron.y = Math.max(0, Math.min(SIZE - 1, iron.y));
+
+  if (stones.length > 0) {
+    if (slowTicks <= 0) moveToward(thanos, stones[0]);
+  }
+
+  moveBlast();
+
+  if (fireCooldown > 0) fireCooldown--;
+  if (slowTicks > 0) slowTicks--;
+
+  if (iron.x === thanos.x && iron.y === thanos.y) {
+    endGame(true);
+    return;
+  }
+
+  if (stones.length && iron.x === stones[0].x && iron.y === stones[0].y) {
+    stones.shift();
+    collected++;
+    if (collected < 6) stones.push(newStone());
+  }
+
+  if (stones.length && thanos.x === stones[0].x && thanos.y === stones[0].y) {
+    stones.shift();
+    if (collected < 6) stones.push(newStone());
+  }
+
+  const counter = $('stoneCount');
+  if (counter) counter.textContent = collected + ' / 6';
+
+  if (collected >= 6) {
+    endGame(true);
+    return;
+  }
+
+  if (stones.length === 0) {
+    endGame(false);
+    return;
+  }
+
+  updateFireButton();
   draw();
-})();
+}
+
+function endGame(won) {
+  gameRunning = false;
+  clearInterval(tick);
+  updateFireButton();
+
+  $('gameOver')?.classList.add('show');
+  $('snapScene')?.classList.toggle('hidden', won);
+  $('rdjScene')?.classList.add('hidden');
+  $('ironWinScene')?.classList.toggle('hidden', !won);
+
+  if (!won) {
+    const message = $('gameMessage');
+    if (message) message.textContent = 'I AM INEVITABLE.';
+
+    setTimeout(() => {
+      $('snapScene')?.classList.add('hidden');
+      $('rdjScene')?.classList.remove('hidden');
+    }, 1900);
+  } else {
+    const message = $('gameMessage');
+    if (message) message.textContent = 'I AM IRON MAN.';
+  }
+}
+
+function startGame() {
+  clearInterval(tick);
+
+  iron = { x: 1, y: 1 };
+  thanos = { x: 10, y: 10 };
+  direction = { x: 1, y: 0 };
+  stones = [];
+  collected = 0;
+  blast = null;
+  fireCooldown = 0;
+  slowTicks = 0;
+
+  for (let i = 0; i < 6; i++) stones.push(newStone());
+
+  gameRunning = true;
+  $('gameOver')?.classList.remove('show');
+  $('snapScene')?.classList.remove('hidden');
+  $('rdjScene')?.classList.add('hidden');
+  $('ironWinScene')?.classList.add('hidden');
+
+  const counter = $('stoneCount');
+  if (counter) counter.textContent = '0 / 6';
+
+  updateFireButton();
+  draw();
+
+  tick = setInterval(step, 180);
+}
+
+$('startGame')?.addEventListener('click', startGame);
+$('playAgain')?.addEventListener('click', startGame);
+$('closeGameOver')?.addEventListener('click', () => {
+  $('gameOver')?.classList.remove('show');
+});
+
+$('fireButton')?.addEventListener('click', fireRepulsor);
+
+document.querySelectorAll('[data-dir]').forEach(button => {
+  button.addEventListener('click', () => {
+    const dir = button.dataset.dir;
+
+    if (dir === 'up') direction = { x: 0, y: -1 };
+    if (dir === 'down') direction = { x: 0, y: 1 };
+    if (dir === 'left') direction = { x: -1, y: 0 };
+    if (dir === 'right') direction = { x: 1, y: 0 };
+  });
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'ArrowUp' || event.key.toLowerCase() === 'w') {
+    direction = { x: 0, y: -1 };
+  }
+  if (event.key === 'ArrowDown' || event.key.toLowerCase() === 's') {
+    direction = { x: 0, y: 1 };
+  }
+  if (event.key === 'ArrowLeft' || event.key.toLowerCase() === 'a') {
+    direction = { x: -1, y: 0 };
+  }
+  if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') {
+    direction = { x: 1, y: 0 };
+  }
+  if (event.code === 'Space') {
+    event.preventDefault();
+    fireRepulsor();
+  }
+});
+
+updateDisplay();
+draw();
