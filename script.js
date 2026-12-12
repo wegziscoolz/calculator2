@@ -3,6 +3,8 @@
 
 const $ = id => document.getElementById(id);
 
+/* ================= CALCULATOR ================= */
+
 let expression = '';
 let answer = 0;
 let memory = 0;
@@ -17,6 +19,7 @@ function insert(value) {
   if (['ERROR', 'FIGHT', 'FUCK YOU'].includes($('result').textContent)) {
     $('result').textContent = '0';
   }
+
   expression += value;
   $('status').textContent = 'READY';
   updateDisplay();
@@ -31,6 +34,7 @@ function clearAll() {
 
 function factorial(n) {
   if (!Number.isInteger(n) || n < 0 || n > 170) throw Error();
+
   let out = 1;
   for (let i = 2; i <= n; i++) out *= i;
   return out;
@@ -74,11 +78,18 @@ function calculate(source) {
     abs: Math.abs
   };
 
-  s = s.replace(/\b(sin|cos|tan|asin|acos|atan|sqrt|log|ln|abs)\b/g, 'funcs.$1');
+  s = s.replace(
+    /\b(sin|cos|tan|asin|acos|atan|sqrt|log|ln|abs)\b/g,
+    'funcs.$1'
+  );
 
   if (!/^[0-9+\-*/().,\sA-Za-z]*$/.test(s)) throw Error();
 
-  return Function('funcs', 'factorial', '"use strict"; return (' + s + ');')(funcs, factorial);
+  return Function(
+    'funcs',
+    'factorial',
+    '"use strict"; return (' + s + ');'
+  )(funcs, factorial);
 }
 
 function saveHistory(label, value) {
@@ -99,7 +110,9 @@ function calculateResult() {
   if (!expression.trim()) return;
 
   const normalized = expression.replace(/\s/g, '')
-    .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/−/g, '-');
 
   if (normalized === '1+1') {
     $('result').textContent = 'FIGHT';
@@ -167,28 +180,17 @@ $('angleBtn').addEventListener('click', () => {
   $('angleBtn').textContent = degrees ? 'DEG' : 'RAD';
 });
 
-document.addEventListener('keydown', event => {
-  if ($('rockOverlay').classList.contains('show') ||
-      $('gameOver').classList.contains('show')) {
-    if (event.key === 'Escape') {
-      $('rockOverlay').classList.remove('show');
-      $('gameOver').classList.remove('show');
-    }
-    return;
-  }
+$('rockOverlay').querySelector('[data-close="rock"]')
+  .addEventListener('click', () => {
+    $('rockOverlay').classList.remove('show');
+  });
 
-  if (/^[0-9.+\-*/()%!]$/.test(event.key)) insert(event.key);
-  else if (event.key === 'Enter' || event.key === '=') calculateResult();
-  else if (event.key === 'Backspace') {
-    expression = expression.slice(0, -1);
-    updateDisplay();
-  }
-  else if (event.key === 'Escape') clearAll();
-});
+/* ================= PAGE TABS ================= */
 
 document.querySelectorAll('[data-view]').forEach(tab => {
   tab.addEventListener('click', () => {
     const view = tab.dataset.view;
+
     $('calcView').classList.toggle('hidden', view !== 'calc');
     $('gameView').classList.toggle('hidden', view !== 'game');
 
@@ -200,14 +202,11 @@ document.querySelectorAll('[data-view]').forEach(tab => {
   });
 });
 
-document.querySelector('[data-close="rock"]').addEventListener('click', () => {
-  $('rockOverlay').classList.remove('show');
-});
-
-/* ENDGAME GAME */
+/* ================= ENDGAME ================= */
 
 const canvas = $('gameCanvas');
 const ctx = canvas.getContext('2d');
+
 const CELLS = 12;
 const CELL = 30;
 const GAME_SPEED = 500;
@@ -215,12 +214,35 @@ const GAME_SPEED = 500;
 let iron = {x: 1, y: 1};
 let thanos = {x: 10, y: 10};
 let stones = [];
+
 let ironScore = 0;
 let thanosScore = 0;
+
 let direction = {x: 1, y: 0};
 let gameTimer = null;
 let gameRunning = false;
 let endTimer = null;
+let gameTick = 0;
+
+/* Character images */
+
+const ironImage = new Image();
+const thanosImage = new Image();
+
+ironImage.crossOrigin = 'anonymous';
+thanosImage.crossOrigin = 'anonymous';
+
+ironImage.src =
+  'https://commons.wikimedia.org/wiki/Special:FilePath/Iron_man.JPG';
+
+thanosImage.src =
+  'https://commons.wikimedia.org/wiki/Special:FilePath/Thanos.png';
+
+ironImage.onload = () => drawGame();
+thanosImage.onload = () => drawGame();
+
+ironImage.onerror = () => drawGame();
+thanosImage.onerror = () => drawGame();
 
 function same(a, b) {
   return a.x === b.x && a.y === b.y;
@@ -235,21 +257,23 @@ function randomSpot() {
       x: Math.floor(Math.random() * CELLS),
       y: Math.floor(Math.random() * CELLS)
     };
+
     tries++;
   } while (
     tries < 500 &&
-    (same(p, iron) || same(p, thanos) || stones.some(s => same(s, p)))
+    (
+      same(p, iron) ||
+      same(p, thanos) ||
+      stones.some(s => same(s, p))
+    )
   );
 
   return p;
 }
 
-function drawIronSprite() {
-  const x = iron.x * CELL;
-  const y = iron.y * CELL;
-
+function drawFallbackIron(x, y) {
   ctx.fillStyle = '#b51d2a';
-  ctx.fillRect(x + 6, y + 9, 18, 17);
+  ctx.fillRect(x + 5, y + 9, 20, 17);
 
   ctx.fillStyle = '#e9b83d';
   ctx.fillRect(x + 7, y + 3, 16, 12);
@@ -262,10 +286,7 @@ function drawIronSprite() {
   ctx.fillRect(x + 12, y + 16, 6, 5);
 }
 
-function drawThanosSprite() {
-  const x = thanos.x * CELL;
-  const y = thanos.y * CELL;
-
+function drawFallbackThanos(x, y) {
   ctx.fillStyle = '#60328c';
   ctx.fillRect(x + 5, y + 10, 20, 16);
 
@@ -276,12 +297,39 @@ function drawThanosSprite() {
   ctx.fillRect(x + 8, y + 8, 14, 4);
 }
 
+function drawCharacter(img, position, fallback) {
+  const x = position.x * CELL;
+  const y = position.y * CELL;
+
+  ctx.save();
+
+  ctx.beginPath();
+  ctx.roundRect(x + 2, y + 2, 26, 26, 5);
+  ctx.clip();
+
+  if (img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, x + 2, y + 2, 26, 26);
+  } else {
+    fallback(x, y);
+  }
+
+  ctx.restore();
+
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x + 2, y + 2, 26, 26);
+}
+
 function drawGame() {
+  if (!ctx) return;
+
   ctx.clearRect(0, 0, 360, 360);
+
   ctx.fillStyle = '#07111f';
   ctx.fillRect(0, 0, 360, 360);
 
   ctx.strokeStyle = '#15364b';
+  ctx.lineWidth = 1;
 
   for (let i = 0; i <= CELLS; i++) {
     ctx.beginPath();
@@ -295,17 +343,34 @@ function drawGame() {
     ctx.stroke();
   }
 
-  const colors = ['#35d9ff', '#a35bff', '#f04b58', '#4fe078', '#ffd34e', '#ff8c35'];
+  const colors = [
+    '#35d9ff',
+    '#a35bff',
+    '#f04b58',
+    '#4fe078',
+    '#ffd34e',
+    '#ff8c35'
+  ];
 
   stones.forEach((p, i) => {
     ctx.fillStyle = colors[i % colors.length];
+
     ctx.beginPath();
-    ctx.arc(p.x * CELL + 15, p.y * CELL + 15, 8, 0, Math.PI * 2);
+    ctx.arc(
+      p.x * CELL + 15,
+      p.y * CELL + 15,
+      8,
+      0,
+      Math.PI * 2
+    );
     ctx.fill();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
   });
 
-  drawIronSprite();
-  drawThanosSprite();
+  drawCharacter(ironImage, iron, drawFallbackIron);
+  drawCharacter(thanosImage, thanos, drawFallbackThanos);
 }
 
 function updateScores() {
@@ -323,15 +388,24 @@ function aim(d) {
 function moveThanos() {
   if (!stones.length) return;
 
-  const target = stones.reduce((best, p) => {
-    const d = Math.abs(p.x - thanos.x) + Math.abs(p.y - thanos.y);
-    return !best || d < best.d ? {p, d} : best;
-  }, null).p;
+  let target = stones[0];
+  let bestDistance = Infinity;
+
+  stones.forEach(p => {
+    const distance =
+      Math.abs(p.x - thanos.x) +
+      Math.abs(p.y - thanos.y);
+
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      target = p;
+    }
+  });
 
   const dx = target.x - thanos.x;
   const dy = target.y - thanos.y;
 
-  if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
+  if (Math.abs(dx) > Math.abs(dy)) {
     thanos.x += Math.sign(dx);
   } else if (dy !== 0) {
     thanos.y += Math.sign(dy);
@@ -341,33 +415,40 @@ function moveThanos() {
 }
 
 function collectStones() {
-  let i = stones.findIndex(p => same(p, iron));
+  let index = stones.findIndex(p => same(p, iron));
 
-  if (i !== -1) {
-    stones.splice(i, 1);
+  if (index !== -1) {
+    stones.splice(index, 1);
     ironScore++;
+    stones.push(randomSpot());
   }
 
-  i = stones.findIndex(p => same(p, thanos));
+  index = stones.findIndex(p => same(p, thanos));
 
-  if (i !== -1) {
-    stones.splice(i, 1);
+  if (index !== -1) {
+    stones.splice(index, 1);
     thanosScore++;
+    stones.push(randomSpot());
   }
+
+  updateScores();
 }
 
-function showEndgame(won) {
+function showEndgame(ironWon) {
   gameRunning = false;
+
   clearInterval(gameTimer);
-  gameTimer = null;
   clearTimeout(endTimer);
 
-  $('gameOver').classList.add('show');
-  $('snapScene').classList.toggle('hidden', won);
-  $('rdjScene').classList.add('hidden');
-  $('ironWinScene').classList.toggle('hidden', !won);
+  gameTimer = null;
 
-  if (!won) {
+  $('gameOver').classList.add('show');
+
+  $('snapScene').classList.toggle('hidden', ironWon);
+  $('rdjScene').classList.add('hidden');
+  $('ironWinScene').classList.toggle('hidden', !ironWon);
+
+  if (!ironWon) {
     endTimer = setTimeout(() => {
       $('snapScene').classList.add('hidden');
       $('rdjScene').classList.remove('hidden');
@@ -378,13 +459,17 @@ function showEndgame(won) {
 function gameStep() {
   if (!gameRunning) return;
 
+  gameTick++;
+
   iron.x = (iron.x + direction.x + CELLS) % CELLS;
   iron.y = (iron.y + direction.y + CELLS) % CELLS;
 
-  moveThanos();
-  collectStones();
+  /* Thanos moves every second tick, giving Iron Man more time. */
+  if (gameTick % 2 === 0) {
+    moveThanos();
+  }
 
-  updateScores();
+  collectStones();
   drawGame();
 
   if (ironScore >= 6) {
@@ -392,7 +477,9 @@ function gameStep() {
     return;
   }
 
-  if (thanosScore >= 6) showEndgame(false);
+  if (thanosScore >= 6) {
+    showEndgame(false);
+  }
 }
 
 function startGame() {
@@ -401,12 +488,17 @@ function startGame() {
 
   iron = {x: 1, y: 1};
   thanos = {x: 10, y: 10};
+
   stones = [];
   ironScore = 0;
   thanosScore = 0;
+  gameTick = 0;
+
   direction = {x: 1, y: 0};
 
-  for (let i = 0; i < 6; i++) stones.push(randomSpot());
+  for (let i = 0; i < 6; i++) {
+    stones.push(randomSpot());
+  }
 
   gameRunning = true;
 
@@ -430,28 +522,56 @@ $('closeGameOver').addEventListener('click', () => {
 });
 
 document.querySelectorAll('[data-dir]').forEach(button => {
-  button.addEventListener('click', () => aim(button.dataset.dir));
+  button.addEventListener('click', () => {
+    aim(button.dataset.dir);
+  });
 });
+
+/* Keyboard controls */
 
 document.addEventListener('keydown', event => {
-  if ($('gameView').classList.contains('hidden')) return;
-
   const key = event.key.toLowerCase();
 
-  if (key === 'arrowup' || key === 'w') {
-    event.preventDefault();
-    aim('up');
-  } else if (key === 'arrowdown' || key === 's') {
-    event.preventDefault();
-    aim('down');
-  } else if (key === 'arrowleft' || key === 'a') {
-    event.preventDefault();
-    aim('left');
-  } else if (key === 'arrowright' || key === 'd') {
-    event.preventDefault();
-    aim('right');
+  if (!$('gameView').classList.contains('hidden')) {
+    if (
+      key === 'arrowup' || key === 'w' ||
+      key === 'arrowdown' || key === 's' ||
+      key === 'arrowleft' || key === 'a' ||
+      key === 'arrowright' || key === 'd'
+    ) {
+      event.preventDefault();
+    }
+
+    if (key === 'arrowup' || key === 'w') aim('up');
+    if (key === 'arrowdown' || key === 's') aim('down');
+    if (key === 'arrowleft' || key === 'a') aim('left');
+    if (key === 'arrowright' || key === 'd') aim('right');
+
+    return;
+  }
+
+  if ($('rockOverlay').classList.contains('show') ||
+      $('gameOver').classList.contains('show')) {
+    if (key === 'escape') {
+      $('rockOverlay').classList.remove('show');
+      $('gameOver').classList.remove('show');
+    }
+    return;
+  }
+
+  if (/^[0-9.+\-*/()%!]$/.test(event.key)) {
+    insert(event.key);
+  } else if (key === 'enter' || key === '=') {
+    calculateResult();
+  } else if (key === 'backspace') {
+    expression = expression.slice(0, -1);
+    updateDisplay();
+  } else if (key === 'escape') {
+    clearAll();
   }
 });
+
+/* Initial setup */
 
 updateDisplay();
 updateScores();
