@@ -6,11 +6,7 @@
   const resultEl = $('result');
   const statusEl = $('status');
 
-  let expression = '';
-  let answer = 0;
-  let memory = 0;
-  let degrees = true;
-  let history = [];
+  let expression = '', answer = 0, memory = 0, degrees = true, history = [];
 
   function insert(value) {
     if (['ERROR', 'FIGHT', 'FUCK YOU'].includes(resultEl.textContent)) {
@@ -21,19 +17,15 @@
   }
 
   function factorial(n) {
-    if (!Number.isInteger(n) || n < 0 || n > 170) {
-      throw Error('Factorial range');
-    }
+    if (!Number.isInteger(n) || n < 0 || n > 170) throw Error('Factorial range');
     let v = 1;
     for (let i = 2; i <= n; i++) v *= i;
     return v;
   }
 
   function evaluate(source) {
-    let s = source.replace(/×/g, '*')
-      .replace(/÷/g, '/')
-      .replace(/−/g, '-')
-      .replace(/π/g, 'pi');
+    let s = source.replace(/×/g, '*').replace(/÷/g, '/')
+      .replace(/−/g, '-').replace(/π/g, 'pi');
 
     if (!/^[0-9+\-*/().,%!\sA-Za-zπ√×÷−]+$/.test(source)) {
       throw Error('Invalid input');
@@ -41,9 +33,8 @@
 
     s = s.replace(/\bAns\b/g, `(${answer})`)
       .replace(/\bpi\b/g, String(Math.PI))
-      .replace(/\be\b/g, String(Math.E));
-
-    s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)')
+      .replace(/\be\b/g, String(Math.E))
+      .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)')
       .replace(/(\d+(?:\.\d+)?)!/g, 'fact($1)')
       .replace(/\^/g, '**');
 
@@ -65,15 +56,10 @@
     };
 
     for (const name of Object.keys(funcs)) {
-      s = s.replace(
-        new RegExp('\\b' + name + '\\s*\\(', 'g'),
-        'F_' + name + '('
-      );
+      s = s.replace(new RegExp('\\b' + name + '\\s*\\(', 'g'), 'F_' + name + '(');
     }
 
-    if (!/^[0-9+\-*/().,\sA-Za-z_]*$/.test(s)) {
-      throw Error('Invalid input');
-    }
+    if (!/^[0-9+\-*/().,\sA-Za-z_]*$/.test(s)) throw Error('Invalid input');
 
     const fn = new Function(
       ...Object.keys(funcs).map(n => 'F_' + n),
@@ -81,30 +67,22 @@
     );
 
     const result = fn(...Object.values(funcs));
-
-    if (typeof result !== 'number' || !Number.isFinite(result)) {
-      throw Error('Math error');
-    }
+    if (typeof result !== 'number' || !Number.isFinite(result)) throw Error('Math error');
 
     return Number.parseFloat(result.toPrecision(12));
   }
 
-  function renderHistory() {
-    $('historyList').innerHTML = history.length
-      ? history.map(x =>
-          '<div class="history-item">' + escapeHtml(x) + '</div>'
-        ).join('')
-      : 'No calculations yet.';
-  }
-
   function escapeHtml(s) {
     return s.replace(/[&<>"']/g, c => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
+      '&': '&amp;', '<': '&lt;', '>': '&gt;',
+      '"': '&quot;', "'": '&#39;'
     }[c]));
+  }
+
+  function renderHistory() {
+    $('historyList').innerHTML = history.length
+      ? history.map(x => '<div class="history-item">' + escapeHtml(x) + '</div>').join('')
+      : 'No calculations yet.';
   }
 
   function showRock() {
@@ -117,9 +95,7 @@
     if (!expression.trim()) return;
 
     const raw = expression.replace(/\s/g, '');
-    const normalized = raw.replace(/×/g, '*')
-      .replace(/÷/g, '/')
-      .replace(/−/g, '-');
+    const normalized = raw.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
 
     if (normalized === '1+1') {
       resultEl.textContent = 'FIGHT';
@@ -139,14 +115,7 @@
       return;
     }
 
-    const meme = new Set([
-      '70-1',
-      '60+9',
-      '23*3',
-      '138/2',
-      '80-11',
-      '7*10-1'
-    ]);
+    const meme = new Set(['70-1', '60+9', '23*3', '138/2', '80-11', '7*10-1']);
 
     try {
       if (meme.has(normalized)) {
@@ -169,7 +138,6 @@
       expressionEl.textContent = '';
       statusEl.textContent = 'CALCULATED';
       renderHistory();
-
     } catch (err) {
       resultEl.textContent = 'ERROR';
       statusEl.textContent = 'CHECK EXPRESSION';
@@ -223,16 +191,12 @@
 
     if (a === 'memory-add') {
       try {
-        memory += expression
-          ? evaluate(expression)
-          : (Number(resultEl.textContent) || 0);
+        memory += expression ? evaluate(expression) : (Number(resultEl.textContent) || 0);
         statusEl.textContent = 'MEMORY STORED';
       } catch {}
     }
 
-    if (a === 'history') {
-      $('historyPanel').classList.toggle('hidden');
-    }
+    if (a === 'history') $('historyPanel').classList.toggle('hidden');
   });
 
   $('historyPanel').addEventListener('click', e => {
@@ -245,10 +209,7 @@
     const b = e.target.closest('[data-view]');
     if (!b) return;
 
-    document.querySelectorAll('.tab').forEach(x => {
-      x.classList.toggle('active', x === b);
-    });
-
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
     $('calcView').classList.toggle('hidden', b.dataset.view !== 'calc');
     $('gameView').classList.toggle('hidden', b.dataset.view !== 'game');
   });
@@ -269,31 +230,17 @@
     }
   });
 
-  // ENDGAME
-  // Thanos collects the stones. You control Iron Man and chase him.
-
+  // ENDGAME GAME
   const canvas = $('gameCanvas');
   const ctx = canvas.getContext('2d');
-  const N = 12;
-  const CELL = 30;
+  const N = 12, CELL = 30;
+  const stoneColors = ['#25a9ff', '#ffe34d', '#ff4141', '#b65cff', '#36e078', '#ff9d36'];
 
-  const stoneColors = [
-    '#25a9ff',
-    '#ffe34d',
-    '#ff4141',
-    '#b65cff',
-    '#36e078',
-    '#ff9d36'
-  ];
-
-  let hero = {x: 2, y: 2};
-  let thanos = {x: 9, y: 9};
+  let hero = { x: 2, y: 2 };
+  let thanos = { x: 9, y: 9 };
   let stone = null;
-  let heroStones = 0;
-  let thanosStones = 0;
-  let running = false;
-  let tick = null;
-  let dir = {x: 1, y: 0};
+  let heroStones = 0, thanosStones = 0;
+  let running = false, tick = null, dir = { x: 1, y: 0 };
   let gameResultTimer = null;
 
   function same(a, b) {
@@ -303,10 +250,7 @@
   function randomStone() {
     let p;
     do {
-      p = {
-        x: Math.floor(Math.random() * N),
-        y: Math.floor(Math.random() * N)
-      };
+      p = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) };
     } while (same(p, hero) || same(p, thanos));
     return p;
   }
@@ -319,50 +263,37 @@
   }
 
   function drawIronMan(x, y) {
-    const cx = x * CELL + 15;
-    const cy = y * CELL + 15;
-
+    const cx = x * CELL + 15, cy = y * CELL + 15;
     ctx.save();
     ctx.shadowColor = '#ff4a2d';
     ctx.shadowBlur = 13;
-
     rounded(cx - 9, cy - 10, 18, 21, 5, '#c52d25');
     rounded(cx - 7, cy - 15, 14, 11, 4, '#e4a33c');
-
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#9ff5ff';
     ctx.fillRect(cx - 5, cy - 10, 3, 2);
     ctx.fillRect(cx + 2, cy - 10, 3, 2);
-
     ctx.fillStyle = '#f7d56a';
     ctx.fillRect(cx - 3, cy - 2, 6, 7);
-
     ctx.fillStyle = '#ffcf72';
     ctx.fillRect(cx - 12, cy - 7, 4, 12);
     ctx.fillRect(cx + 8, cy - 7, 4, 12);
-
     ctx.restore();
   }
 
   function drawThanos(x, y) {
-    const cx = x * CELL + 15;
-    const cy = y * CELL + 15;
-
+    const cx = x * CELL + 15, cy = y * CELL + 15;
     ctx.save();
     ctx.shadowColor = '#a86aff';
     ctx.shadowBlur = 13;
-
     rounded(cx - 10, cy - 8, 20, 19, 5, '#56308e');
     rounded(cx - 8, cy - 15, 16, 13, 5, '#9870c4');
-
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#f6d66d';
     ctx.fillRect(cx - 6, cy - 8, 4, 2);
     ctx.fillRect(cx + 2, cy - 8, 4, 2);
-
     ctx.fillStyle = '#c9a2e8';
     ctx.fillRect(cx - 3, cy - 2, 6, 7);
-
     ctx.restore();
   }
 
@@ -370,9 +301,8 @@
     ctx.clearRect(0, 0, 360, 360);
     ctx.fillStyle = '#030a10';
     ctx.fillRect(0, 0, 360, 360);
-
     ctx.strokeStyle = '#102a39';
-    ctx.lineWidth = .7;
+    ctx.lineWidth = 0.7;
 
     for (let i = 0; i <= N; i++) {
       ctx.beginPath();
@@ -390,7 +320,6 @@
       ctx.fillStyle = stoneColors[(heroStones + thanosStones) % 6];
       ctx.shadowColor = ctx.fillStyle;
       ctx.shadowBlur = 16;
-
       ctx.beginPath();
       ctx.moveTo(stone.x * CELL + 15, stone.y * CELL + 5);
       ctx.lineTo(stone.x * CELL + 25, stone.y * CELL + 15);
@@ -398,7 +327,6 @@
       ctx.lineTo(stone.x * CELL + 5, stone.y * CELL + 15);
       ctx.closePath();
       ctx.fill();
-
       ctx.shadowBlur = 0;
     }
 
@@ -406,8 +334,7 @@
     drawThanos(thanos.x, thanos.y);
 
     $('stoneCount').textContent =
-      'IRON MAN ' + heroStones +
-      '  ·  THANOS ' + thanosStones + '  /  6';
+      'IRON MAN ' + heroStones + '  ·  THANOS ' + thanosStones + '  /  6';
   }
 
   function showGameOver(won) {
@@ -422,7 +349,6 @@
 
     overlay.classList.add('show');
     overlay.setAttribute('aria-hidden', 'false');
-
     snap.classList.toggle('hidden', won);
     rdj.classList.add('hidden');
     iron.classList.toggle('hidden', !won);
@@ -434,21 +360,16 @@
 
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
-
         const line = new SpeechSynthesisUtterance('I am inevitable.');
         line.lang = 'en-US';
         line.rate = 0.82;
         line.pitch = 0.65;
         line.volume = 1;
-
         window.speechSynthesis.speak(line);
       }
 
       gameResultTimer = setTimeout(() => {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-        }
-
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         snap.classList.add('hidden');
         rdj.classList.remove('hidden');
       }, 1900);
@@ -476,13 +397,11 @@
 
     if (stone && same(hero, stone)) {
       heroStones++;
-
       if (heroStones >= 6) {
         draw();
         showGameOver(true);
         return;
       }
-
       stone = randomStone();
     }
 
@@ -490,13 +409,11 @@
 
     if (stone && same(thanos, stone)) {
       thanosStones++;
-
       if (thanosStones >= 6) {
         draw();
         showGameOver(false);
         return;
       }
-
       stone = randomStone();
     }
 
@@ -516,30 +433,28 @@
     $('gameOver').classList.remove('show');
     $('gameOver').setAttribute('aria-hidden', 'true');
 
-    hero = {x: 2, y: 2};
-    thanos = {x: 9, y: 9};
-    dir = {x: 1, y: 0};
-
+    hero = { x: 2, y: 2 };
+    thanos = { x: 9, y: 9 };
+    dir = { x: 1, y: 0 };
     heroStones = 0;
     thanosStones = 0;
     stone = randomStone();
     running = true;
 
-    $('gameMessage').textContent =
-      'THANOS IS GOING FOR THE STONES — CHASE HIM!';
-
+    $('gameMessage').textContent = 'THANOS IS GOING FOR THE STONES — CHASE HIM!';
     draw();
-    tick = setInterval(step, 330);
+
+    // Nokia Snake-style speed
+    tick = setInterval(step, 115);
   }
 
   function setDir(d) {
     const map = {
-      up: {x: 0, y: -1},
-      down: {x: 0, y: 1},
-      left: {x: -1, y: 0},
-      right: {x: 1, y: 0}
+      up: { x: 0, y: -1 },
+      down: { x: 0, y: 1 },
+      left: { x: -1, y: 0 },
+      right: { x: 1, y: 0 }
     };
-
     if (map[d]) dir = map[d];
   }
 
@@ -552,14 +467,10 @@
 
   document.addEventListener('keydown', e => {
     const m = {
-      ArrowUp: 'up',
-      w: 'up',
-      ArrowDown: 'down',
-      s: 'down',
-      ArrowLeft: 'left',
-      a: 'left',
-      ArrowRight: 'right',
-      d: 'right'
+      ArrowUp: 'up', w: 'up',
+      ArrowDown: 'down', s: 'down',
+      ArrowLeft: 'left', a: 'left',
+      ArrowRight: 'right', d: 'right'
     };
 
     if (m[e.key] && running) {
