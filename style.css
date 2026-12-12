@@ -38,8 +38,12 @@ h1{font-size:28px;letter-spacing:3px;margin:5px 0 0}
 .game-heading #stoneCount{font-size:10px;color:#83cde7}
 .game-help{font-size:12px;color:#88aebe;line-height:1.5}
 canvas{display:block;width:min(100%,360px);height:auto;margin:14px auto;background:#030a10;border:1px solid #1a536c;border-radius:12px;box-shadow:inset 0 0 25px #008cff12}
-.game-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.game-actions{display:flex;align-items:stretch;justify-content:space-between;gap:10px}
+.game-main-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}
+.game-main-actions button{min-width:0;padding:0 8px}
 .game-actions>.equals{flex:1;min-height:42px;font-size:11px}
+.fire-button{min-height:42px;font-size:11px;font-weight:900;color:#ffe0b8;border-color:#a94c22;background:linear-gradient(145deg,#743016,#25100b);box-shadow:inset 0 0 15px #ff6a1b22}
+.fire-button:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.5)}
 .dpad{display:grid;gap:4px}
 .dpad>button{width:42px;min-height:34px}
 .dpad div{display:flex;gap:4px}
@@ -47,13 +51,6 @@ canvas{display:block;width:min(100%,360px);height:auto;margin:14px auto;backgrou
 .game-message{text-align:center;color:#8ccde5;font-size:12px;min-height:18px}
 footer{text-align:center;color:#456b7e;font-size:9px;letter-spacing:2px;margin-top:18px}
 footer span{color:var(--cyan)}
-@media(max-width:380px){
-  .shell{padding:13px}
-  .keys{gap:5px}
-  .keys button{min-height:44px}
-  .utility-row{gap:4px}
-  .utility{font-size:9px}
-}
 .sticker-overlay{display:none;position:fixed;inset:0;z-index:50;background:#000e;align-items:center;justify-content:center;padding:18px}
 .sticker-overlay.show{display:flex}
 .sticker-card,.game-over-card{position:relative;width:min(92vw,390px);padding:18px;border:1px solid #23799b;border-radius:18px;background:linear-gradient(145deg,#101e29,#03080d);box-shadow:0 0 35px #00aeff35;text-align:center}
@@ -72,3 +69,4 @@ footer span{color:var(--cyan)}
 .game-over-card>button{margin:10px 4px 0;padding:0 15px;min-height:40px}
 @keyframes resultIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 @keyframes snapMove{0%,100%{transform:rotate(0) scale(1)}45%{transform:rotate(-25deg) scale(1.18)}70%{transform:rotate(20deg) scale(.95)}}
+@media(max-width:380px){.shell{padding:13px}.keys{gap:5px}.keys button{min-height:44px}.utility-row{gap:4px}.utility{font-size:9px}}
