@@ -218,9 +218,6 @@ let stones = [];
 let ironScore = 0;
 let thanosScore = 0;
 let direction = {x: 1, y: 0};
-let projectile = null;
-let fireCooldown = 0;
-let slowTicks = 0;
 let gameTimer = null;
 let gameRunning = false;
 let endTimer = null;
@@ -307,13 +304,6 @@ function drawGame() {
     ctx.fill();
   });
 
-  if (projectile) {
-    ctx.fillStyle = '#ff791b';
-    ctx.beginPath();
-    ctx.arc(projectile.x * CELL + 15, projectile.y * CELL + 15, 10, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
   drawIronSprite();
   drawThanosSprite();
 }
@@ -323,11 +313,6 @@ function updateScores() {
   $('thanosCount').textContent = thanosScore + ' / 6';
 }
 
-function updateFireButton() {
-  $('fireButton').disabled = !gameRunning || fireCooldown > 0;
-  $('fireButton').textContent = fireCooldown > 0 ? 'RECHARGING…' : 'FIRE REPULSOR';
-}
-
 function aim(d) {
   if (d === 'up') direction = {x: 0, y: -1};
   if (d === 'down') direction = {x: 0, y: 1};
@@ -335,33 +320,7 @@ function aim(d) {
   if (d === 'right') direction = {x: 1, y: 0};
 }
 
-function fireRepulsor() {
-  if (!gameRunning || fireCooldown > 0 || projectile) return;
-
-  projectile = {
-    x: iron.x + direction.x,
-    y: iron.y + direction.y,
-    dx: direction.x,
-    dy: direction.y
-  };
-
-  fireCooldown = 5;
-
-  if (projectile.x < 0 || projectile.x >= CELLS ||
-      projectile.y < 0 || projectile.y >= CELLS) {
-    projectile = null;
-  }
-
-  updateFireButton();
-  drawGame();
-}
-
 function moveThanos() {
-  if (slowTicks > 0) {
-    slowTicks--;
-    return;
-  }
-
   if (!stones.length) return;
 
   const target = stones.reduce((best, p) => {
@@ -378,24 +337,6 @@ function moveThanos() {
     thanos.y += Math.sign(dy);
   } else if (dx !== 0) {
     thanos.x += Math.sign(dx);
-  }
-}
-
-function moveProjectile() {
-  if (!projectile) return;
-
-  projectile.x += projectile.dx;
-  projectile.y += projectile.dy;
-
-  if (same(projectile, thanos)) {
-    slowTicks = 9;
-    projectile = null;
-    return;
-  }
-
-  if (projectile.x < 0 || projectile.x >= CELLS ||
-      projectile.y < 0 || projectile.y >= CELLS) {
-    projectile = null;
   }
 }
 
@@ -419,7 +360,6 @@ function showEndgame(won) {
   gameRunning = false;
   clearInterval(gameTimer);
   gameTimer = null;
-  updateFireButton();
   clearTimeout(endTimer);
 
   $('gameOver').classList.add('show');
@@ -442,13 +382,9 @@ function gameStep() {
   iron.y = (iron.y + direction.y + CELLS) % CELLS;
 
   moveThanos();
-  moveProjectile();
   collectStones();
 
-  if (fireCooldown > 0) fireCooldown--;
-
   updateScores();
-  updateFireButton();
   drawGame();
 
   if (ironScore >= 6) {
@@ -469,9 +405,6 @@ function startGame() {
   ironScore = 0;
   thanosScore = 0;
   direction = {x: 1, y: 0};
-  projectile = null;
-  fireCooldown = 0;
-  slowTicks = 0;
 
   for (let i = 0; i < 6; i++) stones.push(randomSpot());
 
@@ -483,7 +416,6 @@ function startGame() {
   $('ironWinScene').classList.add('hidden');
 
   updateScores();
-  updateFireButton();
   drawGame();
 
   gameTimer = setInterval(gameStep, GAME_SPEED);
@@ -496,8 +428,6 @@ $('closeGameOver').addEventListener('click', () => {
   $('gameOver').classList.remove('show');
   clearTimeout(endTimer);
 });
-
-$('fireButton').addEventListener('click', fireRepulsor);
 
 document.querySelectorAll('[data-dir]').forEach(button => {
   button.addEventListener('click', () => aim(button.dataset.dir));
@@ -520,9 +450,6 @@ document.addEventListener('keydown', event => {
   } else if (key === 'arrowright' || key === 'd') {
     event.preventDefault();
     aim('right');
-  } else if (event.code === 'Space') {
-    event.preventDefault();
-    fireRepulsor();
   }
 });
 
