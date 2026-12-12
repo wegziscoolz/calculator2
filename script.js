@@ -1,3 +1,4 @@
+
 'use strict';
 
 const $ = id => document.getElementById(id);
@@ -255,7 +256,7 @@ function randomSpot() {
   return p;
 }
 
-/* IRON MAN FIGURE */
+/* IRON MAN GAME FIGURE */
 
 function drawFallbackIron(x, y) {
   ctx.fillStyle = '#b51d2a';
@@ -272,7 +273,7 @@ function drawFallbackIron(x, y) {
   ctx.fillRect(x + 12, y + 16, 6, 5);
 }
 
-/* THANOS FIGURE */
+/* THANOS GAME FIGURE */
 
 function drawFallbackThanos(x, y) {
   ctx.fillStyle = '#60328c';
@@ -361,6 +362,8 @@ function aim(dir) {
   if (dir === 'right') direction = { x: 1, y: 0 };
 }
 
+/* THANOS MOVEMENT */
+
 function moveThanos() {
   if (!stones.length) return;
 
@@ -390,41 +393,32 @@ function moveThanos() {
   }
 }
 
-/*
-  Returns:
-  true  = Iron Man wins
-  false = Thanos wins
-  null  = game continues
-
-  If both reach six on the same tick, Thanos wins.
-*/
+/* COLLECT STONES - NO RESPAWNING */
 
 function collectStones() {
   const ironIndex = stones.findIndex(stone => same(stone, iron));
-  const thanosAtStone = stones.some(stone => same(stone, thanos));
+  const thanosIndex = stones.findIndex(stone => same(stone, thanos));
 
   if (ironIndex !== -1) {
     stones.splice(ironIndex, 1);
     ironScore++;
   }
 
-  if (thanosAtStone) {
-    const thanosIndex = stones.findIndex(stone => same(stone, thanos));
+  // Recalculate because removing Iron Man's stone shifts array indexes.
+  const currentThanosIndex = stones.findIndex(stone => same(stone, thanos));
 
-    if (thanosIndex !== -1) {
-      stones.splice(thanosIndex, 1);
-      thanosScore++;
-    }
+  if (currentThanosIndex !== -1) {
+    stones.splice(currentThanosIndex, 1);
+    thanosScore++;
   }
 
   updateScores();
 
+  // Thanos wins if both reach six on the same tick.
   if (thanosScore >= 6) return false;
   if (ironScore >= 6) return true;
 
-  if (ironIndex !== -1) stones.push(randomSpot());
-  if (thanosAtStone) stones.push(randomSpot());
-
+  // Collected stones are never replaced.
   return null;
 }
 
@@ -457,7 +451,8 @@ function gameStep() {
   iron.x = (iron.x + direction.x + CELLS) % CELLS;
   iron.y = (iron.y + direction.y + CELLS) % CELLS;
 
-  if (gameTick % 2 === 0) {
+  // Thanos moves twice every three ticks.
+  if (gameTick % 3 !== 0) {
     moveThanos();
   }
 
@@ -466,7 +461,6 @@ function gameStep() {
 
   if (ironWon !== null) {
     showEndgame(ironWon);
-    return;
   }
 }
 
