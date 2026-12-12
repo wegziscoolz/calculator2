@@ -3,7 +3,7 @@
 
 const $ = id => document.getElementById(id);
 
-/* ================= CALCULATOR ================= */
+/* ================ CALCULATOR ================ */
 
 let expression = '';
 let answer = 0;
@@ -33,32 +33,35 @@ function clearAll() {
 }
 
 function factorial(n) {
-  if (!Number.isInteger(n) || n < 0 || n > 170) throw Error();
+  if (!Number.isInteger(n) || n < 0 || n > 170) throw Error('Invalid factorial');
 
-  let out = 1;
-  for (let i = 2; i <= n; i++) out *= i;
-  return out;
+  let result = 1;
+  for (let i = 2; i <= n; i++) result *= i;
+  return result;
 }
 
 function calculate(source) {
   let s = source
     .replace(/×/g, '*')
     .replace(/÷/g, '/')
-    .replace(/−/g, '-')
-    .replace(/π/g, 'pi');
+    .replace(/−/g, '-');
 
-  s = s.replace(/\bAns\b/g, '(' + String(answer) + ')');
-  s = s.replace(/\bpi\b/g, 'Math.PI').replace(/\be\b/g, 'Math.E');
+  s = s.replace(/\bAns\b/g, '(' + answer + ')');
+  s = s.replace(/\bpi\b/g, 'Math.PI');
+  s = s.replace(/\be\b/g, 'Math.E');
 
-  if (!/^[0-9+\-*/().,%!\sA-Za-z]+$/.test(s)) throw Error();
+  if (!/^[0-9+\-*/().,%!\sA-Za-z]+$/.test(s)) {
+    throw Error('Invalid characters');
+  }
 
   s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
 
-  let old;
+  let previous;
+
   do {
-    old = s;
+    previous = s;
     s = s.replace(/(\d+(?:\.\d+)?|\([^()]*\))!/g, 'factorial($1)');
-  } while (old !== s);
+  } while (previous !== s);
 
   s = s.replace(/\^/g, '**');
 
@@ -83,7 +86,9 @@ function calculate(source) {
     'funcs.$1'
   );
 
-  if (!/^[0-9+\-*/().,\sA-Za-z]*$/.test(s)) throw Error();
+  if (!/^[0-9+\-*/().,\sA-Za-z]*$/.test(s)) {
+    throw Error('Invalid expression');
+  }
 
   return Function(
     'funcs',
@@ -99,9 +104,9 @@ function saveHistory(label, value) {
   const list = $('historyList');
   list.replaceChildren();
 
-  calcHistory.forEach(line => {
+  calcHistory.forEach(item => {
     const row = document.createElement('div');
-    row.textContent = line;
+    row.textContent = item;
     list.appendChild(row);
   });
 }
@@ -130,13 +135,16 @@ function calculateResult() {
 
   try {
     const value = calculate(expression);
-    if (!Number.isFinite(value)) throw Error();
+
+    if (!Number.isFinite(value)) throw Error('Not a number');
 
     answer = value;
+
     const shown = String(Number(value.toFixed(10)));
 
     $('result').textContent = shown;
     $('status').textContent = 'CALCULATION COMPLETE';
+
     saveHistory(expression, shown);
 
     if (Math.abs(value - 69) < 1e-9) {
@@ -148,8 +156,12 @@ function calculateResult() {
   }
 }
 
+/* Calculator buttons */
+
 document.querySelectorAll('[data-value]').forEach(button => {
-  button.addEventListener('click', () => insert(button.dataset.value));
+  button.addEventListener('click', () => {
+    insert(button.dataset.value);
+  });
 });
 
 document.querySelectorAll('[data-action]').forEach(button => {
@@ -171,6 +183,7 @@ document.querySelectorAll('[data-action]').forEach(button => {
     }
 
     if (action === 'memory-recall') insert(String(memory));
+
     if (action === 'memory-clear') memory = 0;
   });
 });
@@ -185,7 +198,7 @@ $('rockOverlay').querySelector('[data-close="rock"]')
     $('rockOverlay').classList.remove('show');
   });
 
-/* ================= PAGE TABS ================= */
+/* ================ PAGE TABS ================ */
 
 document.querySelectorAll('[data-view]').forEach(tab => {
   tab.addEventListener('click', () => {
@@ -194,15 +207,15 @@ document.querySelectorAll('[data-view]').forEach(tab => {
     $('calcView').classList.toggle('hidden', view !== 'calc');
     $('gameView').classList.toggle('hidden', view !== 'game');
 
-    document.querySelectorAll('.tab').forEach(t => {
-      t.classList.toggle('active', t === tab);
+    document.querySelectorAll('.tab').forEach(item => {
+      item.classList.toggle('active', item === tab);
     });
 
     if (view === 'game') drawGame();
   });
 });
 
-/* ================= ENDGAME ================= */
+/* ================ ENDGAME ================ */
 
 const canvas = $('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -211,26 +224,29 @@ const CELLS = 12;
 const CELL = 30;
 const GAME_SPEED = 500;
 
-let iron = {x: 1, y: 1};
-let thanos = {x: 10, y: 10};
+let iron = { x: 1, y: 1 };
+let thanos = { x: 10, y: 10 };
 let stones = [];
 
 let ironScore = 0;
 let thanosScore = 0;
 
-let direction = {x: 1, y: 0};
+let direction = { x: 1, y: 0 };
 let gameTimer = null;
 let gameRunning = false;
 let endTimer = null;
 let gameTick = 0;
 
-/* Character images */
+/* Character image attempts.
+   If an image cannot load, the game draws a fallback character. */
 
 const ironImage = new Image();
 const thanosImage = new Image();
 
-ironImage.crossOrigin = 'anonymous';
-thanosImage.crossOrigin = 'anonymous';
+ironImage.onload = drawGame;
+ironImage.onerror = drawGame;
+thanosImage.onload = drawGame;
+thanosImage.onerror = drawGame;
 
 ironImage.src =
   'https://commons.wikimedia.org/wiki/Special:FilePath/Iron_man.JPG';
@@ -238,19 +254,13 @@ ironImage.src =
 thanosImage.src =
   'https://commons.wikimedia.org/wiki/Special:FilePath/Thanos.png';
 
-ironImage.onload = () => drawGame();
-thanosImage.onload = () => drawGame();
-
-ironImage.onerror = () => drawGame();
-thanosImage.onerror = () => drawGame();
-
 function same(a, b) {
   return a.x === b.x && a.y === b.y;
 }
 
 function randomSpot() {
   let p;
-  let tries = 0;
+  let attempts = 0;
 
   do {
     p = {
@@ -258,13 +268,13 @@ function randomSpot() {
       y: Math.floor(Math.random() * CELLS)
     };
 
-    tries++;
+    attempts++;
   } while (
-    tries < 500 &&
+    attempts < 500 &&
     (
       same(p, iron) ||
       same(p, thanos) ||
-      stones.some(s => same(s, p))
+      stones.some(stone => same(stone, p))
     )
   );
 
@@ -304,7 +314,7 @@ function drawCharacter(img, position, fallback) {
   ctx.save();
 
   ctx.beginPath();
-  ctx.roundRect(x + 2, y + 2, 26, 26, 5);
+  ctx.rect(x + 2, y + 2, 26, 26);
   ctx.clip();
 
   if (img.complete && img.naturalWidth > 0) {
@@ -352,13 +362,13 @@ function drawGame() {
     '#ff8c35'
   ];
 
-  stones.forEach((p, i) => {
+  stones.forEach((stone, i) => {
     ctx.fillStyle = colors[i % colors.length];
 
     ctx.beginPath();
     ctx.arc(
-      p.x * CELL + 15,
-      p.y * CELL + 15,
+      stone.x * CELL + 15,
+      stone.y * CELL + 15,
       8,
       0,
       Math.PI * 2
@@ -378,11 +388,11 @@ function updateScores() {
   $('thanosCount').textContent = thanosScore + ' / 6';
 }
 
-function aim(d) {
-  if (d === 'up') direction = {x: 0, y: -1};
-  if (d === 'down') direction = {x: 0, y: 1};
-  if (d === 'left') direction = {x: -1, y: 0};
-  if (d === 'right') direction = {x: 1, y: 0};
+function aim(dir) {
+  if (dir === 'up') direction = { x: 0, y: -1 };
+  if (dir === 'down') direction = { x: 0, y: 1 };
+  if (dir === 'left') direction = { x: -1, y: 0 };
+  if (dir === 'right') direction = { x: 1, y: 0 };
 }
 
 function moveThanos() {
@@ -391,14 +401,14 @@ function moveThanos() {
   let target = stones[0];
   let bestDistance = Infinity;
 
-  stones.forEach(p => {
+  stones.forEach(stone => {
     const distance =
-      Math.abs(p.x - thanos.x) +
-      Math.abs(p.y - thanos.y);
+      Math.abs(stone.x - thanos.x) +
+      Math.abs(stone.y - thanos.y);
 
     if (distance < bestDistance) {
       bestDistance = distance;
-      target = p;
+      target = stone;
     }
   });
 
@@ -415,7 +425,7 @@ function moveThanos() {
 }
 
 function collectStones() {
-  let index = stones.findIndex(p => same(p, iron));
+  let index = stones.findIndex(stone => same(stone, iron));
 
   if (index !== -1) {
     stones.splice(index, 1);
@@ -423,7 +433,7 @@ function collectStones() {
     stones.push(randomSpot());
   }
 
-  index = stones.findIndex(p => same(p, thanos));
+  index = stones.findIndex(stone => same(stone, thanos));
 
   if (index !== -1) {
     stones.splice(index, 1);
@@ -464,7 +474,7 @@ function gameStep() {
   iron.x = (iron.x + direction.x + CELLS) % CELLS;
   iron.y = (iron.y + direction.y + CELLS) % CELLS;
 
-  /* Thanos moves every second tick, giving Iron Man more time. */
+  /* Thanos moves once every two turns. */
   if (gameTick % 2 === 0) {
     moveThanos();
   }
@@ -486,15 +496,15 @@ function startGame() {
   clearInterval(gameTimer);
   clearTimeout(endTimer);
 
-  iron = {x: 1, y: 1};
-  thanos = {x: 10, y: 10};
+  iron = { x: 1, y: 1 };
+  thanos = { x: 10, y: 10 };
 
   stones = [];
   ironScore = 0;
   thanosScore = 0;
   gameTick = 0;
 
-  direction = {x: 1, y: 0};
+  direction = { x: 1, y: 0 };
 
   for (let i = 0; i < 6; i++) {
     stones.push(randomSpot());
@@ -534,10 +544,8 @@ document.addEventListener('keydown', event => {
 
   if (!$('gameView').classList.contains('hidden')) {
     if (
-      key === 'arrowup' || key === 'w' ||
-      key === 'arrowdown' || key === 's' ||
-      key === 'arrowleft' || key === 'a' ||
-      key === 'arrowright' || key === 'd'
+      ['arrowup', 'arrowdown', 'arrowleft', 'arrowright',
+       'w', 'a', 's', 'd'].includes(key)
     ) {
       event.preventDefault();
     }
@@ -550,8 +558,10 @@ document.addEventListener('keydown', event => {
     return;
   }
 
-  if ($('rockOverlay').classList.contains('show') ||
-      $('gameOver').classList.contains('show')) {
+  if (
+    $('rockOverlay').classList.contains('show') ||
+    $('gameOver').classList.contains('show')
+  ) {
     if (key === 'escape') {
       $('rockOverlay').classList.remove('show');
       $('gameOver').classList.remove('show');
