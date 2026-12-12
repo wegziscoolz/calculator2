@@ -1,68 +1,108 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Æ — WEGZ Calculator</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/13.2.0/math.min.js"></script>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:#030609;color:#eafaff;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px}.calculator{width:100%;max-width:460px;background:linear-gradient(145deg,#101a22,#05090e);border:1px solid #153c50;border-radius:25px;padding:20px;box-shadow:0 0 35px #009dff20,inset 0 0 25px #009dff08;position:relative;overflow:hidden}.calculator:before{content:"";position:absolute;height:2px;width:100%;top:0;left:-100%;background:#42caff;box-shadow:0 0 18px #42caff;animation:scan 5s linear infinite}@keyframes scan{to{left:100%}}.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.logo{color:#55cfff;font-size:30px;font-weight:900;text-shadow:0 0 15px #009dff}.brand{text-align:right;font-size:11px;letter-spacing:2px;color:#82b9d2;line-height:1.7}.display{background:#02070b;border:1px solid #17425a;border-radius:15px;min-height:112px;padding:17px;margin-bottom:14px;box-shadow:inset 0 0 20px #008cff12;overflow:hidden}.expression{color:#7397aa;font-size:15px;min-height:23px;text-align:right;overflow-wrap:anywhere}.result{color:#a5e8ff;font-size:34px;font-weight:600;text-align:right;margin-top:12px;overflow-wrap:anywhere;text-shadow:0 0 12px #00aaff70}.controls{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:11px}.mode,.history-btn{background:#0b1b26;color:#69d4ff;border:1px solid #17445c;border-radius:8px;padding:9px 11px;cursor:pointer;font-size:12px} .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}button{min-height:49px;border-radius:11px;border:1px solid #183c50;background:linear-gradient(145deg,#14232e,#091119);color:#d8f4ff;font-size:15px;cursor:pointer;transition:.18s;box-shadow:0 3px 9px #0008}button:hover{border-color:#49caff;color:white;box-shadow:0 0 15px #00aaff55;transform:translateY(-2px)}button:active{transform:scale(.95)}.function{color:#65cfff;background:#0b1c29}.operator{color:#70d7ff;background:#102536;font-size:20px}.clear{color:#ff7777;border-color:#653333}.equals{background:linear-gradient(135deg,#087cb5,#06466c);border-color:#43caff;color:white;font-size:22px;box-shadow:0 0 15px #008cff35}.zero{grid-column:span 2}.history{display:none;margin-top:13px;background:#050d13;border:1px solid #17394b;border-radius:10px;padding:12px;max-height:130px;overflow-y:auto;color:#9bcde0;font-size:13px}.history div{padding:6px 0;border-bottom:1px solid #132631}
-/* Built-in game panel */
-.game-panel{display:none;margin-top:15px;padding:13px;background:#050c14;border:1px solid #168ac0;border-radius:15px;text-align:center;box-shadow:0 0 20px #008cff25}.game-panel h2{color:#65d5ff;letter-spacing:2px;font-size:18px;margin-bottom:4px}.game-sub{color:#91aebe;font-size:10px;letter-spacing:2px;margin-bottom:10px}.game-stats{display:flex;justify-content:space-between;color:#9fe5ff;font-size:11px;margin:8px 0}.game-canvas-wrap{width:min(100%,360px);margin:auto}.game-canvas{display:block;width:100%;aspect-ratio:1;background:#02070c;border:1px solid #258fc0;border-radius:8px;touch-action:none}.game-buttons{display:flex;justify-content:center;gap:8px;margin-top:10px}.game-buttons button{min-height:39px;padding:0 13px;font-size:12px}.dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px);gap:5px;justify-content:center;margin:10px auto}.dpad button{min-height:38px;font-size:18px}.dpad .up{grid-column:2}.dpad .left{grid-column:1;grid-row:2}.dpad .down{grid-column:2;grid-row:2}.dpad .right{grid-column:3;grid-row:2}.game-hint{color:#66899b;font-size:10px;margin-top:7px}.rock-overlay{display:none;position:fixed;inset:0;z-index:999;background:#000e;align-items:center;justify-content:center;padding:18px}.rock-overlay.show{display:flex}.rock-card{position:relative;width:min(90vw,350px)}.rock-card img{display:block;width:100%;border-radius:12px}.rock-card button{position:absolute;top:-12px;right:-12px;width:36px;min-height:36px;border-radius:50%;background:#102536;border-color:#49caff}
-.game-over{display:none;position:fixed;inset:0;z-index:1000;background:#000e;align-items:center;justify-content:center;padding:18px}.game-over.show{display:flex}.game-over-card{width:min(92vw,390px);background:linear-gradient(145deg,#101a22,#05090e);border:1px solid #258fc0;border-radius:17px;padding:16px;text-align:center;box-shadow:0 0 35px #008cff55;animation:pop .25s ease-out}.game-over-title{color:#eafaff;font-weight:900;font-size:18px;line-height:1.35;margin:2px 0 12px;text-transform:uppercase;letter-spacing:.5px}.game-over-card img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:9px}.game-over-card button{margin-top:12px;min-height:40px;padding:0 18px;background:#0b2940;border-color:#49caff}@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
-
-.snap-scene{display:block;padding:24px 8px 30px;animation:snapFade .45s ease-out}
-.thanos-face{font-size:76px;filter:drop-shadow(0 0 18px #a45bff);margin:4px auto}
-.snap-hand{font-size:54px;display:inline-block;animation:fingerSnap .65s ease-in-out 2}
-.snap-title{color:#bd91ff;font-weight:900;letter-spacing:4px;font-size:14px;margin-top:8px}
-.snap-line{font-size:25px;font-weight:900;color:#f3eaff;margin-top:17px;text-shadow:0 0 18px #a45bff;letter-spacing:1px}
-.rdj-scene{display:none}
-.rdj-scene.show{display:block;animation:pop .35s ease-out}
-.snap-scene.hide{display:none}
-@keyframes fingerSnap{0%,100%{transform:rotate(0) scale(1)}45%{transform:rotate(-22deg) scale(1.18)}70%{transform:rotate(12deg) scale(.92)}}
-@keyframes snapFade{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
-
-@media(max-width:380px){.calculator{padding:13px}.keys{gap:6px}button{min-height:45px;font-size:13px}.controls{gap:4px}.mode,.history-btn{padding:8px 7px;font-size:11px}}
-</style>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
 </head>
 <body>
-<div class="calculator">
-  <div class="header"><div class="logo">Æ</div><div class="brand">WEGZ CALCULATOR<br>SCIENTIFIC EDITION</div></div>
-  <div class="display"><div class="expression" id="expression">Ready</div><div class="result" id="result">0</div></div>
-  <div class="controls">
-    <button class="mode" onclick="toggleMode()" id="modeButton">DEG</button>
-    <button class="history-btn" onclick="toggleHistory()">HISTORY</button>
-    <button class="history-btn" onclick="memoryClear()">MC</button>
-    <button class="history-btn" onclick="toggleGame()">ENDGAME</button>
-  </div>
-  <div class="keys">
-    <button class="function" onclick="append('sin(')">sin</button><button class="function" onclick="append('cos(')">cos</button><button class="function" onclick="append('tan(')">tan</button><button class="function" onclick="append('log10(')">log</button><button class="function" onclick="append('ln(')">ln</button>
-    <button class="function" onclick="append('asin(')">sin⁻¹</button><button class="function" onclick="append('acos(')">cos⁻¹</button><button class="function" onclick="append('atan(')">tan⁻¹</button><button class="function" onclick="append('sqrt(')">√</button><button class="function" onclick="append('^2')">x²</button>
-    <button class="function" onclick="append('^')">xʸ</button><button class="function" onclick="append('!')">x!</button><button class="function" onclick="append('pi')">π</button><button class="function" onclick="append('e')">e</button><button class="function" onclick="append('abs(')">|x|</button>
-    <button class="clear" onclick="clearAll()">AC</button><button class="clear" onclick="backspace()">DEL</button><button class="function" onclick="append('(')">(</button><button class="function" onclick="append(')')">)</button><button class="operator" onclick="append('/')">÷</button>
-    <button onclick="append('7')">7</button><button onclick="append('8')">8</button><button onclick="append('9')">9</button><button class="operator" onclick="append('*')">×</button><button class="function" onclick="append('%')">%</button>
-    <button onclick="append('4')">4</button><button onclick="append('5')">5</button><button onclick="append('6')">6</button><button class="operator" onclick="append('-')">−</button><button class="function" onclick="memoryAdd()">M+</button>
-    <button onclick="append('1')">1</button><button onclick="append('2')">2</button><button onclick="append('3')">3</button><button class="operator" onclick="append('+')">+</button><button class="function" onclick="useAnswer()">Ans</button>
-    <button class="zero" onclick="append('0')">0</button><button onclick="append('.')">.</button><button class="equals" onclick="calculate()">=</button><button class="function" onclick="memoryRecall()">MR</button>
-  </div>
-  <div class="history" id="history"></div>
-  <section class="game-panel" id="snakeGame">
-    <h2>Æ INFINITY CHASE</h2><div class="game-sub">IRON MAN VS THANOS</div>
-    <div class="game-stats"><span>STONES: <b id="stoneScore">0 / 6</b></span><span id="gameStatus">READY</span></div>
-    <div class="game-canvas-wrap"><canvas id="gameCanvas" class="game-canvas" width="360" height="360"></canvas></div>
-    <div class="dpad"><button class="up" onclick="moveHero(0,-1)">↑</button><button class="left" onclick="moveHero(-1,0)">←</button><button class="down" onclick="moveHero(0,1)">↓</button><button class="right" onclick="moveHero(1,0)">→</button></div>
-    <div class="game-buttons"><button onclick="startGame()">START / RESTART</button><button onclick="toggleGame()">CLOSE GAME</button></div>
-    <div class="game-hint">Use arrow keys or WASD. Collect all six stones. Don't let Thanos catch you.</div>
-  </section>
+<main class="calculator">
+<header>
+<div class="logo">Æ</div>
+<div class="brand">WEGZ<br>SCIENTIFIC SYSTEM</div>
+</header>
+
+<div class="tabs">
+<button id="calcTab" class="active">CALCULATOR</button>
+<button id="gameTab">ENDGAME</button>
 </div>
-<div class="rock-overlay" id="rockOverlay" onclick="if(event.target.id==='rockOverlay')hideRock()"><div class="rock-card"><button onclick="hideRock()">×</button><img src="https://i.pinimg.com/originals/14/39/7f/14397f00774928dd77dbb4df96c1bdb6.jpg" alt="The Rock eyebrow raise"></div></div>
-<div class="game-over" id="gameOver"><div class="game-over-card">
-  <div id="snapScene" class="snap-scene">
-    <div class="thanos-face" aria-hidden="true">🟣</div>
-    <div class="snap-hand" aria-hidden="true">🤌</div>
-    <div class="snap-title">THANOS</div>
-    <div class="snap-line">I AM INEVITABLE.</div>
-  </div>
-  <div id="rdjScene" class="rdj-scene">
-    <div class="game-over-title">DID I JUST LOSE TO CHIN OF THE CALLUS?</div>
-    <img id="chinSticker" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAlgAAAKACAYAAABACwaeAAAACXBIWXMAAAAAAAAAAQCEeRdzAAAQAElEQVR4nOydB5hV1fW+773TmULvoKIgVqwggg0QAUU6QxkYhqEOdYYmggVBMBLxryho7LFi7xULUdGIiprYsGFJbNgFG2X+33sfPp4TolF/Eq+R7fN8z+n77HPuGdfLWmuvHausrIwFBQUFpUrffPNN7Lvvvkt5P4KCgoK2pVLegaCgoO1br776auydd95JeT+CgoKCtqVS3oGgoN+yNmzYEHvqqafiTzzxRHz9+vXJfXhcUt2v35OeeeaZ+CuvvBJPdT+CgoKCtqVS3oGgoN+ygKrFixcnysvLE1dffXX84YcfjgMEqe7X/0WA4Ysvvpjyfmyt5cuXJ5577rn/yXcaFBQU9ENKeQeCgn7L2rhxY+xvf/tb/PPPP4+98MIL8dtuuy3+2muvpbxfW4v+LV26NAEAfvzxx997zrp16+JHHnlkBpD1wQcfxNasWZPyfqPHHnsswTtOdT+CgoKCtqVS3oGgoN+yNm3alAwRPv744/Hly5fHH3jgAbxYKe/X1nrllVdi7du3z23Tpk3+Kaeckv4DzxLv1KlTzplnnpmYO3du2m8FagRY8eDBCgoK+r0p5R0ICvot6+67744LWtKPPPLItJYtW2Y3a9Ysd9CgQdnffvttbMWKFYlrr7027fXXX4998sknP9oW+Vzvv//+lu133333X46vW7cu9t577xEyi/3jH/9Iesx+aj/vueeeeNu2bXcUQNUvKirKYB/eN4FhgvXPPvuM/sZ0vKBdu3ZZrVq1yr3vvvsSeLGc/8S9x48fn8Yzb93+P//5T9qKr1q1KnkeHrDnn38+tnLlyvjatWt/0Ts+4YQTggcrKCjod6eUdyAo6LcsPFbz589PnHrqqbG+ffu2OOKII1p36NChzpw5czKOP/74PG1XKy4uzhS8ZPxYW+RA3XrrrYlnn3029tZbb8XuuOOOBHD25ZdfJo+//fbbsQEDBmTuscceeTfddFP84osvji9evDj+Y0n1XDdkyJD0bt26VTv00EObCAZ3mDJlSsFDDz0U22+//bIPOeSQtPPPPz8u8MpR3/fo2LHjXn369Nldz5M/cODA9F69emXNnDkzrWfPnmmCtNx+/fpl0z/Aqby8PLesrKzW4MGDs/fff/+8fffdN/PPf/5zgjCjYC2x0047cW3il7xjtZ8A1lL9WwcFBQVtS6W8A0FBv2X95S9/iS9YsCB+7rnnAjFd27VrN7ZLly47AlXt27ev3bVr14adO3dOf+SRR9J+SnsXXnhheosWLaqsWrUq6bFZsmRJHO8Q6zfffHO8devWVQVE1adOnZrQvRO333578rxbbrklLqj7t9Df119/HXv00UfjLVu2rCJoyiwtLU1XHxsLtNp37969ucCopqCo3vTp0/N69+5d+9hjjz3smGOOGab9u+o56h100EEZkydPjrdq1SqhNuIAlPqQSdt46UaNGkV/62rfAUcdddQuWlbXdVUArJNOOilt7733zhKopVNq4f/6jgE0gC7Vv3VQUFDQtlTKOxAU9FsWHqwRI0akjRw5MibAGNa2bdsnBVQdCgsLMw4++OCWAqxDBRhJyPmxtp5//vm4gCVNUFNn3LhxOQDK/fffH3/ooYeAp8TZZ5+dPHbkkUcWDBgwIFuAlKPzss4///wEoNO0adNs8qdIVqe91atXJ0N35513HmHMKr169crp2LFjZqdOnbIEU/sIpCrUt6JBgwa1ElA1Elw11bEK9XlhRUVFg27durXQPeqXlZVlHHjggel4wfr3758h0MrSfROMnjzuuOPS5s6dG9O1DQVuJerb4YK3qkcccUS+rq2itnL1TnK0TCcP7Oe+X8KY11xzzS/ygAUFBQX9FpXyDgQF/ZZFmQYg64YbbogJWI5t3br1GgHWPAFHnoCjj4DlOAEK+VI/2tabb74Zmzx5cpquayA4qUpe19ixY9MFLFl4wYYPH57bvn37OkcffXT+RRddlDtz5sxMgVOBACT+hz/8IelJGjNmTJUPP/wwma9Fm1RAX7p0aWz//fcvUP+yBD65AwcOzO3Tp089LQ8RdM0VSK1Qfx/SvhMEQvMFRE+MHz++eb9+/doIxOYJIJsIrjJ69OiRX1RUVKDz66oftebPnw/QpWkZVzt56nN79fNitTFb19XQen31taHaroLXi37+3IrsJLfr2QJgBQUF/e6U8g4EBf1WBcTgyaHI6Msvv0wIr82+++77maBqhYBjbwFNT0HSeYKVxNNPP530KpEvReL4a6+9ltx+//3348uWLYvfddddaaNGjarRpUuXLGk3wUxTXZdx1FFHZQMzJSUlGQKvegKX+n379q2lfTXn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
+
+<section id="calculatorView">
+<div class="display">
+<div id="expression"></div>
+<div id="result">0</div>
+<div id="status">DEG · READY</div>
+</div>
+
+<div class="memory">
+<button data-action="angle" id="angle">DEG</button>
+<button data-action="mc">MC</button>
+<button data-action="mr">MR</button>
+<button data-action="mplus">M+</button>
+<button data-action="history">HISTORY</button>
+</div>
+
+<div class="keys">
+<button data-insert="sin(">sin</button>
+<button data-insert="cos(">cos</button>
+<button data-insert="tan(">tan</button>
+<button data-insert="log(">log</button>
+<button data-insert="ln(">ln</button>
+
+<button data-insert="asin(">sin⁻¹</button>
+<button data-insert="acos(">cos⁻¹</button>
+<button data-insert="atan(">tan⁻¹</button>
+<button data-insert="sqrt(">√</button>
+<button data-insert="^2">x²</button>
+
+<button data-insert="(">(</button>
+<button data-insert=")">)</button>
+<button data-insert="^">xʸ</button>
+<button data-insert="!">x!</button>
+<button data-insert="pi">π</button>
+
+<button data-action="clear" class="danger">AC</button>
+<button data-action="delete" class="danger">DEL</button>
+<button data-insert="%">%</button>
+<button data-insert="/">÷</button>
+<button data-insert="*">×</button>
+
+<button data-insert="7">7</button>
+<button data-insert="8">8</button>
+<button data-insert="9">9</button>
+<button data-insert="-">−</button>
+<button data-insert="e">e</button>
+
+<button data-insert="4">4</button>
+<button data-insert="5">5</button>
+<button data-insert="6">6</button>
+<button data-insert="+">+</button>
+<button data-insert="Ans">Ans</button>
+
+<button data-insert="1">1</button>
+<button data-insert="2">2</button>
+<button data-insert="3">3</button>
+<button data-insert=".">.</button>
+<button data-insert="abs(">abs</button>
+
+<button data-insert="0">0</button>
+<button data-insert="00">00</button>
+<button data-action="sign">±</button>
+<button data-action="equals" class="equals">=</button>
+</div>
+<div id="history"></div>
+</section>
+
+<section id="gameView" hidden>
+<h2>ENDGAME</h2>
+<p>Collect six stones. Avoid Thanos.</p>
+<canvas id="game" width="360" height="360"></canvas>
+<p id="gameStatus">Ready.</p>
+<button id="startGame" class="equals">START GAME</button>
+<div class="pad">
+<button data-dir="up">▲</button>
+<div>
+<button data-dir="left">◀</button>
+<button data-dir="down">▼</button>
+<button data-dir="right">▶</button>
+</div>
+</div>
+</section>
+
+<footer>Æ SYSTEMS · WEGZ EDITION</footer>
+</main>
+</body>
+</html>
