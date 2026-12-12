@@ -60,16 +60,22 @@
         <button class="operator" data-insert="÷">÷</button>
         <button class="operator" data-insert="×">×</button>
 
-        <button data-insert="7">7</button><button data-insert="8">8</button>
-        <button data-insert="9">9</button><button class="operator" data-insert="−">−</button>
+        <button data-insert="7">7</button>
+        <button data-insert="8">8</button>
+        <button data-insert="9">9</button>
+        <button class="operator" data-insert="−">−</button>
         <button class="fn" data-insert="e">e</button>
 
-        <button data-insert="4">4</button><button data-insert="5">5</button>
-        <button data-insert="6">6</button><button class="operator" data-insert="+">+</button>
+        <button data-insert="4">4</button>
+        <button data-insert="5">5</button>
+        <button data-insert="6">6</button>
+        <button class="operator" data-insert="+">+</button>
         <button class="fn" data-insert="Ans">Ans</button>
 
-        <button data-insert="1">1</button><button data-insert="2">2</button>
-        <button data-insert="3">3</button><button class="operator" data-insert=".">.</button>
+        <button data-insert="1">1</button>
+        <button data-insert="2">2</button>
+        <button data-insert="3">3</button>
+        <button class="operator" data-insert=".">.</button>
         <button class="fn" data-insert="abs(">abs</button>
 
         <button class="zero" data-insert="0">0</button>
@@ -89,13 +95,25 @@
 
     <section id="gameView" class="view hidden">
       <div class="game-heading">
-        <div><span class="eyebrow">INFINITY PROTOCOL</span><h1>ENDGAME</h1></div>
+        <div>
+          <span class="eyebrow">INFINITY PROTOCOL</span>
+          <h1>ENDGAME</h1>
+        </div>
         <div id="stoneCount">STONES 0 / 6</div>
       </div>
-      <p class="game-help">Thanos is racing to collect the six stones. Chase him and claim them first.</p>
-      <canvas id="gameCanvas" width="360" height="360" aria-label="Endgame game board"></canvas>
+
+      <p class="game-help">
+        Thanos is racing to collect the six stones. Chase him and claim them first.
+      </p>
+
+      <canvas id="gameCanvas" width="360" height="360"></canvas>
+
       <div class="game-actions">
-        <button id="startGame" class="equals">START / RESTART</button>
+        <div class="game-main-actions">
+          <button id="startGame" class="equals">START / RESTART</button>
+          <button id="fireButton" class="fire-button" disabled>🔥 FIRE REPULSOR</button>
+        </div>
+
         <div class="dpad">
           <button data-dir="up">▲</button>
           <div>
@@ -105,28 +123,33 @@
           </div>
         </div>
       </div>
+
       <p id="gameMessage" class="game-message">Press START to play.</p>
     </section>
 
-    <div id="rockOverlay" class="sticker-overlay" aria-hidden="true">
+    <div id="rockOverlay" class="sticker-overlay">
       <div class="sticker-card">
         <button class="close-sticker" data-close="rock">×</button>
         <img src="https://i.pinimg.com/originals/14/39/7f/14397f00774928dd77dbb4df96c1bdb6.jpg" alt="The Rock raising his eyebrow">
       </div>
     </div>
 
-    <div id="gameOver" class="sticker-overlay" aria-hidden="true">
+    <div id="gameOver" class="sticker-overlay">
       <div class="game-over-card">
         <div id="snapScene" class="snap-scene">
-          <div class="snap-thanos" aria-hidden="true">🟣</div>
+          <div class="snap-thanos">🟣</div>
           <div class="snap-title">THANOS</div>
           <div class="snap-line">I AM INEVITABLE.</div>
-          <div class="snap-hand" aria-hidden="true">🤌</div>
+          <div class="snap-hand">🤌</div>
         </div>
 
         <div id="rdjScene" class="rdj-scene hidden">
           <div class="rdj-caption">DID I JUST LOSE TO CHIN OF THE CALLUS?</div>
-          <img src="chin.png" alt="Robert Downey Jr. as Iron Man">
+          <img
+            src="https://raw.githubusercontent.com/wegziscoolz/calculator2/main/chin.png"
+            alt="Robert Downey Jr. as Iron Man"
+            onerror="this.onerror=null;this.src='https://wegziscoolz.github.io/calculator2/chin.png';"
+          >
         </div>
 
         <div id="ironWinScene" class="iron-win-scene hidden">
