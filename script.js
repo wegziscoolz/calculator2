@@ -144,16 +144,19 @@ document.querySelectorAll('[data-action]').forEach(button => {
     const action = button.dataset.action;
 
     if (action === 'clear') clearAll();
+
     if (action === 'delete') {
       expression = expression.slice(0, -1);
       updateDisplay();
     }
+
     if (action === 'equals') calculateResult();
 
     if (action === 'memory-add') {
       const n = Number($('result').textContent);
       if (Number.isFinite(n)) memory += n;
     }
+
     if (action === 'memory-recall') insert(String(memory));
     if (action === 'memory-clear') memory = 0;
   });
