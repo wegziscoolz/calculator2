@@ -1,1 +1,50 @@
-.
+
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;padding:15px;
+display:flex;align-items:center;justify-content:center;
+background:radial-gradient(circle at top,#102b40,#030609 65%);
+color:#eafaff;font-family:Arial,sans-serif
+}
+.calculator{
+width:100%;max-width:460px;padding:20px;
+background:linear-gradient(145deg,#101d27,#05090e);
+border:1px solid #16445b;border-radius:23px;
+box-shadow:0 0 35px #009dff25
+}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.logo{font-size:38px;font-weight:900;color:#55d5ff;text-shadow:0 0 18px #00aaff}
+.brand{text-align:right;color:#80c7e4;font-size:11px;letter-spacing:3px;line-height:1.8}
+.tabs,.memory{display:flex;gap:6px;margin-bottom:12px}
+.tabs button,.memory button{flex:1;font-size:10px;padding:9px 3px;color:#7edcff}
+button{
+border:1px solid #19445b;border-radius:9px;
+background:linear-gradient(145deg,#142b38,#08121a);
+color:#eafaff;min-height:45px;font-size:15px;
+cursor:pointer;touch-action:manipulation
+}
+button:active{filter:brightness(1.5);transform:scale(.97)}
+.tabs .active{border-color:#55d5ff;color:#55d5ff}
+.display{
+background:#02070b;border:1px solid #17465d;
+border-radius:14px;padding:16px;margin-bottom:12px;
+min-height:110px;text-align:right;overflow-wrap:anywhere
+}
+#expression{color:#7298aa;min-height:23px;font-size:14px}
+#result{color:#a9eaff;font-size:35px;margin-top:12px}
+#status{color:#578ba4;font-size:10px;margin-top:8px;text-align:left}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.keys button{font-weight:600}
+.keys button:nth-child(-n+20){color:#75d9ff}
+.keys .danger{color:#ff9292;border-color:#63343b}
+.keys .equals,.equals{
+background:linear-gradient(135deg,#8ce8ff,#27a9df);
+color:#001018;border:0;font-weight:bold
+}
+#history{font-size:12px;color:#9bd9ef;margin-top:10px}
+#gameView{text-align:center}
+#game{width:100%;max-width:360px;height:auto;background:#02080d;border:1px solid #17465d;border-radius:12px}
+.pad{margin-top:12px}
+.pad button{width:48px;margin:3px}
+footer{text-align:center;color:#456b7e;font-size:9px;letter-spacing:2px;margin-top:18px}
+[hidden]{display:none!important}
