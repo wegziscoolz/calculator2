@@ -1,160 +1,123 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#07111f">
-  <title>Wegz Calculator | ENDGAME</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEGZ Calculator | ENDGAME</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app">
-    <header>
-      <div class="brand">WEGZ <span>CALCULATOR</span></div>
-      <div class="subtitle">SECOND VERSION OF TONY STARK</div>
-    </header>
+<main class="app">
+<header>
+<div class="brand">WEGZ <span>CALCULATOR</span></div>
+<div class="subtitle">SECOND VERSION OF TONY STARK</div>
+</header>
 
-    <nav class="tabs">
-      <button data-view="calc" class="tab active">CALCULATOR</button>
-      <button data-view="game" class="tab">ENDGAME</button>
-    </nav>
+<nav class="tabs">
+<button class="tab active" data-view="calc">CALCULATOR</button>
+<button class="tab" data-view="game">ENDGAME</button>
+</nav>
 
-    <section id="calcView">
-      <div class="screen">
-        <div id="status">READY</div>
-        <div id="expression">0</div>
-        <div id="result">0</div>
-      </div>
+<section id="calcView">
+<div class="screen">
+<div id="status">READY</div>
+<div id="expression">0</div>
+<div id="result">0</div>
+</div>
 
-      <div class="calculator-tools">
-        <button id="angleBtn" class="tool">DEG</button>
-        <button data-action="memory-add" class="tool">M+</button>
-        <button data-action="memory-recall" class="tool">MR</button>
-        <button data-action="memory-clear" class="tool">MC</button>
-      </div>
+<div class="calculator-tools">
+<button id="angleBtn" class="tool">DEG</button>
+<button class="tool" data-action="memory-add">M+</button>
+<button class="tool" data-action="memory-recall">MR</button>
+<button class="tool" data-action="memory-clear">MC</button>
+</div>
 
-      <div class="keys">
-        <button class="special" data-action="clear">AC</button>
-        <button class="special" data-action="delete">DEL</button>
-        <button class="special" data-value="%">%</button>
-        <button class="operator" data-value="÷">÷</button>
+<div class="keys">
+<button class="special" data-action="clear">AC</button>
+<button class="special" data-action="delete">DEL</button>
+<button class="special" data-value="%">%</button>
+<button class="operator" data-value="÷">÷</button>
 
-        <button data-value="7">7</button>
-        <button data-value="8">8</button>
-        <button data-value="9">9</button>
-        <button class="operator" data-value="×">×</button>
+<button data-value="7">7</button><button data-value="8">8</button><button data-value="9">9</button><button class="operator" data-value="×">×</button>
+<button data-value="4">4</button><button data-value="5">5</button><button data-value="6">6</button><button class="operator" data-value="−">−</button>
+<button data-value="1">1</button><button data-value="2">2</button><button data-value="3">3</button><button class="operator" data-value="+">+</button>
+<button data-value="0">0</button><button data-value=".">.</button><button data-value="(">(</button><button data-value=")">)</button>
 
-        <button data-value="4">4</button>
-        <button data-value="5">5</button>
-        <button data-value="6">6</button>
-        <button class="operator" data-value="−">−</button>
+<button data-value="sin(">sin</button><button data-value="cos(">cos</button><button data-value="tan(">tan</button><button data-value="sqrt(">√</button>
+<button data-value="asin(">sin⁻¹</button><button data-value="acos(">cos⁻¹</button><button data-value="atan(">tan⁻¹</button><button data-value="^2">x²</button>
+<button data-value="log(">log</button><button data-value="ln(">ln</button><button data-value="pi">π</button><button data-value="e">e</button>
+<button data-value="abs(">abs</button><button data-value="!">!</button><button data-value="^">xʸ</button><button data-value="Ans">Ans</button>
 
-        <button data-value="1">1</button>
-        <button data-value="2">2</button>
-        <button data-value="3">3</button>
-        <button class="operator" data-value="+">+</button>
+<button class="equals" data-action="equals">CALCULATE</button>
+</div>
 
-        <button data-value="0">0</button>
-        <button data-value=".">.</button>
-        <button data-value="(">(</button>
-        <button data-value=")">)</button>
+<section class="history">
+<h3>CALCULATION HISTORY</h3>
+<div id="historyList"></div>
+</section>
+</section>
 
-        <button data-value="sin(">sin</button>
-        <button data-value="cos(">cos</button>
-        <button data-value="tan(">tan</button>
-        <button data-value="sqrt(">√</button>
+<section id="gameView" class="hidden">
+<div class="game-heading">
+<h2>AVENGERS: ENDGAME</h2>
+<p>STOP THANOS. COLLECT THE SIX STONES.</p>
+</div>
 
-        <button data-value="asin(">sin⁻¹</button>
-        <button data-value="acos(">cos⁻¹</button>
-        <button data-value="atan(">tan⁻¹</button>
-        <button data-value="^2">x²</button>
+<div class="stone-counter">
+<span>IRON MAN: <strong id="stoneCount">0 / 6</strong></span>
+<span>THANOS: <strong id="thanosCount">0 / 6</strong></span>
+</div>
 
-        <button data-value="log(">log</button>
-        <button data-value="ln(">ln</button>
-        <button data-value="pi">π</button>
-        <button data-value="e">e</button>
+<canvas id="gameCanvas" width="360" height="360"></canvas>
+<button id="fireButton" class="fire-button" disabled>FIRE REPULSOR</button>
+<button id="startGame" class="start-button">START GAME</button>
 
-        <button data-value="abs(">abs</button>
-        <button data-value="!">!</button>
-        <button data-value="^">xʸ</button>
-        <button data-value="Ans">Ans</button>
+<div class="dpad">
+<button data-dir="up">↑</button>
+<div>
+<button data-dir="left">←</button>
+<button data-dir="down">↓</button>
+<button data-dir="right">→</button>
+</div>
+</div>
 
-        <button class="equals" data-action="equals">CALCULATE</button>
-      </div>
+<p class="instructions">
+MOVE: ARROWS / WASD<br>
+FIRE: REPULSOR BUTTON / SPACE<br>
+GAME SPEED: SLOW MODE
+</p>
+</section>
 
-      <section class="history">
-        <h3>CALCULATION HISTORY</h3>
-        <div id="historyList"></div>
-      </section>
-    </section>
+<div id="rockOverlay" class="overlay">
+<div class="popup">
+<button class="close" data-close="rock">×</button>
+<h2>YOU KNOW THE ROCK.</h2>
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Dwayne_Johnson_2014.jpg/480px-Dwayne_Johnson_2014.jpg" alt="Dwayne Johnson">
+</div>
+</div>
 
-    <section id="gameView" class="hidden">
-      <div class="game-heading">
-        <h2>AVENGERS: ENDGAME</h2>
-        <p>STOP THANOS. COLLECT THE SIX STONES.</p>
-      </div>
+<div id="gameOver" class="overlay">
+<div class="popup">
+<div id="snapScene" class="hidden">
+<h2>I AM INEVITABLE.</h2>
+<p>THANOS HAS COLLECTED ALL SIX STONES.</p>
+</div>
+<div id="rdjScene" class="hidden">
+<h2>DID I JUST LOSE TO CHIN OF THE CALLUS?</h2>
+<img src="chin.png" alt="Iron Man meme">
+</div>
+<div id="ironWinScene" class="hidden">
+<h2>I AM IRON MAN.</h2>
+<p>THE UNIVERSE IS SAVED.</p>
+</div>
+<button id="playAgain" class="start-button">PLAY AGAIN</button>
+<button id="closeGameOver" class="close-game">CLOSE</button>
+</div>
+</div>
 
-      <div class="stone-counter">
-        INFINITY STONES: <strong id="stoneCount">0 / 6</strong>
-      </div>
-
-      <canvas id="gameCanvas" width="360" height="360"></canvas>
-
-      <button id="fireButton" class="fire-button" disabled>
-        FIRE REPULSOR
-      </button>
-
-      <button id="startGame" class="start-button">START GAME</button>
-
-      <div class="dpad">
-        <button data-dir="up">↑</button>
-        <div>
-          <button data-dir="left">←</button>
-          <button data-dir="down">↓</button>
-          <button data-dir="right">→</button>
-        </div>
-      </div>
-
-      <p class="instructions">
-        MOVE: ARROWS / WASD<br>
-        FIRE: REPULSOR BUTTON / SPACE
-      </p>
-    </section>
-
-    <div id="rockOverlay" class="overlay">
-      <div class="popup">
-        <button class="close" data-close="rock">×</button>
-        <h2>YOU KNOW THE ROCK.</h2>
-        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Dwayne_Johnson_2014.jpg/480px-Dwayne_Johnson_2014.jpg" alt="The Rock">
-      </div>
-    </div>
-
-    <div id="gameOver" class="overlay">
-      <div class="popup endgame-popup">
-        <div id="snapScene">
-          <h2>I AM INEVITABLE.</h2>
-          <p>THANOS HAS COLLECTED THE STONES.</p>
-        </div>
-
-        <div id="rdjScene" class="hidden">
-          <h2>DID I JUST LOSE TO CHIN OF THE CALLUS?</h2>
-          <img src="chin.png" alt="Iron Man meme">
-        </div>
-
-        <div id="ironWinScene" class="hidden">
-          <h2>I AM IRON MAN.</h2>
-          <p>THE UNIVERSE IS SAVED.</p>
-        </div>
-
-        <button id="playAgain" class="start-button">PLAY AGAIN</button>
-        <button id="closeGameOver" class="close-game">CLOSE</button>
-      </div>
-    </div>
-
-    <footer>WEGZ. SECOND VERSION OF TONY STARK.</footer>
-  </main>
-
-  <script src="script.js"></script>
+<footer>WEGZ. SECOND VERSION OF TONY STARK.</footer>
+</main>
+<script src="script.js"></script>
 </body>
 </html>
