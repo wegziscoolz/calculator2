@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WEGZ Calculator | ENDGAME</title>
-  <link rel="stylesheet" href="./style.css?v=6">
+  <link rel="stylesheet" href="./style.css?v=7">
 </head>
 <body>
 <main class="app">
@@ -88,14 +88,33 @@
   </section>
 
   <div id="rockOverlay" class="overlay">
-    <div class="popup">
-      <button class="close" data-close="rock">×</button>
-      <h2>YOU KNOW THE ROCK.</h2>
-      <img
-        src="https://commons.wikimedia.org/wiki/Special:FilePath/Dwayne_Johnson_2014_(cropped).jpg"
-        alt="Dwayne Johnson"
-        onerror="this.onerror=null;this.src='https://commons.wikimedia.org/wiki/Special:FilePath/Dwayne_Johnson.jpg';"
-      >
+    <div class="popup" style="max-width:340px">
+      <button class="close" data-close="rock" aria-label="Close">×</button>
+      <svg width="300" height="300" viewBox="0 0 300 300"
+           role="img" aria-label="Cartoon eyebrow-raise reaction sticker">
+        <path d="M42 282c8-54 45-82 108-82s100 28 108 82"
+          fill="#17191f" stroke="white" stroke-width="12"/>
+        <path d="M91 213c8-19 22-30 59-30s51 11 59 30l-22 30h-74z"
+          fill="#b7b9c0" stroke="white" stroke-width="8"/>
+        <path d="M78 105c0-54 31-83 72-83s72 29 72 83v63c0 48-33 78-72 78s-72-30-72-78z"
+          fill="#986044" stroke="white" stroke-width="10"/>
+        <path d="M83 94c6-47 31-69 67-69 35 0 59 21 67 65-23-17-48-23-75-20-23 2-42 10-59 24z"
+          fill="#25252a" stroke="white" stroke-width="8"/>
+        <path d="M101 112c14-12 31-13 46-4"
+          fill="none" stroke="#292126" stroke-width="9" stroke-linecap="round"/>
+        <path d="M164 103c17-19 39-19 55-7"
+          fill="none" stroke="#292126" stroke-width="10" stroke-linecap="round"/>
+        <path d="M105 128c12-7 25-7 36 0M168 128c13-9 28-8 40 1"
+          fill="none" stroke="#211d20" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="124" cy="133" rx="5" ry="7" fill="#17151a"/>
+        <ellipse cx="189" cy="133" rx="5" ry="7" fill="#17151a"/>
+        <path d="M153 132l-9 36 16 4"
+          fill="none" stroke="#70442f" stroke-width="6" stroke-linecap="round"/>
+        <path d="M126 187c19 9 39 9 58-2"
+          fill="none" stroke="#422a27" stroke-width="7" stroke-linecap="round"/>
+        <path d="M66 282c9-35 35-51 84-51s75 16 84 51"
+          fill="#242831" stroke="white" stroke-width="8"/>
+      </svg>
     </div>
   </div>
 
@@ -108,7 +127,7 @@
 
       <div id="rdjScene" class="hidden">
         <h2>DID I JUST LOSE TO CHIN OF THE CALLUS?</h2>
-        <img src="chin.png" alt="Iron Man meme">
+        <img src="chin.png" alt="Iron Man meme sticker">
       </div>
 
       <div id="ironWinScene" class="hidden">
@@ -122,6 +141,6 @@
   </div>
 </main>
 
-<script src="./script.js?v=6" defer></script>
+<script src="./script.js?v=7" defer></script>
 </body>
 </html>
