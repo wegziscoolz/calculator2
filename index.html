@@ -1,108 +1,145 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Æ — WEGZ Calculator</title>
-<link rel="stylesheet" href="style.css">
-<script src="script.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#030609">
+  <title>Æ — WEGZ Calculator</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
 </head>
 <body>
-<main class="calculator">
-<header>
-<div class="logo">Æ</div>
-<div class="brand">WEGZ<br>SCIENTIFIC SYSTEM</div>
-</header>
+  <main class="shell">
+    <header class="topbar">
+      <div class="logo">Æ</div>
+      <div class="brand"><strong>WEGZ</strong><span>SCIENTIFIC SYSTEM</span></div>
+    </header>
 
-<div class="tabs">
-<button id="calcTab" class="active">CALCULATOR</button>
-<button id="gameTab">ENDGAME</button>
-</div>
+    <nav class="tabs" aria-label="Calculator sections">
+      <button class="tab active" data-view="calc">CALCULATOR</button>
+      <button class="tab" data-view="game">ENDGAME</button>
+    </nav>
 
-<section id="calculatorView">
-<div class="display">
-<div id="expression"></div>
-<div id="result">0</div>
-<div id="status">DEG · READY</div>
-</div>
+    <section id="calcView" class="view">
+      <div class="screen">
+        <div id="expression" class="expression" aria-live="polite"></div>
+        <div id="result" class="result" aria-live="polite">0</div>
+        <div id="status" class="status">DEG · READY</div>
+      </div>
 
-<div class="memory">
-<button data-action="angle" id="angle">DEG</button>
-<button data-action="mc">MC</button>
-<button data-action="mr">MR</button>
-<button data-action="mplus">M+</button>
-<button data-action="history">HISTORY</button>
-</div>
+      <div class="utility-row">
+        <button data-action="angle" id="angleBtn" class="utility">DEG</button>
+        <button data-action="memory-clear" class="utility">MC</button>
+        <button data-action="memory-recall" class="utility">MR</button>
+        <button data-action="memory-add" class="utility">M+</button>
+        <button data-action="history" class="utility">HISTORY</button>
+      </div>
 
-<div class="keys">
-<button data-insert="sin(">sin</button>
-<button data-insert="cos(">cos</button>
-<button data-insert="tan(">tan</button>
-<button data-insert="log(">log</button>
-<button data-insert="ln(">ln</button>
+      <div class="keys" id="keys">
+        <button class="fn" data-insert="sin(">sin</button>
+        <button class="fn" data-insert="cos(">cos</button>
+        <button class="fn" data-insert="tan(">tan</button>
+        <button class="fn" data-insert="log(">log</button>
+        <button class="fn" data-insert="ln(">ln</button>
 
-<button data-insert="asin(">sin⁻¹</button>
-<button data-insert="acos(">cos⁻¹</button>
-<button data-insert="atan(">tan⁻¹</button>
-<button data-insert="sqrt(">√</button>
-<button data-insert="^2">x²</button>
+        <button class="fn" data-insert="asin(">sin⁻¹</button>
+        <button class="fn" data-insert="acos(">cos⁻¹</button>
+        <button class="fn" data-insert="atan(">tan⁻¹</button>
+        <button class="fn" data-insert="sqrt(">√</button>
+        <button class="fn" data-insert="^2">x²</button>
 
-<button data-insert="(">(</button>
-<button data-insert=")">)</button>
-<button data-insert="^">xʸ</button>
-<button data-insert="!">x!</button>
-<button data-insert="pi">π</button>
+        <button class="fn" data-insert="(">(</button>
+        <button class="fn" data-insert=")">)</button>
+        <button class="fn" data-insert="^">xʸ</button>
+        <button class="fn" data-insert="!">x!</button>
+        <button class="fn" data-insert="pi">π</button>
 
-<button data-action="clear" class="danger">AC</button>
-<button data-action="delete" class="danger">DEL</button>
-<button data-insert="%">%</button>
-<button data-insert="/">÷</button>
-<button data-insert="*">×</button>
+        <button class="danger" data-action="clear">AC</button>
+        <button class="danger" data-action="backspace">DEL</button>
+        <button class="fn" data-insert="%">%</button>
+        <button class="operator" data-insert="÷">÷</button>
+        <button class="operator" data-insert="×">×</button>
 
-<button data-insert="7">7</button>
-<button data-insert="8">8</button>
-<button data-insert="9">9</button>
-<button data-insert="-">−</button>
-<button data-insert="e">e</button>
+        <button data-insert="7">7</button><button data-insert="8">8</button>
+        <button data-insert="9">9</button><button class="operator" data-insert="−">−</button>
+        <button class="fn" data-insert="e">e</button>
 
-<button data-insert="4">4</button>
-<button data-insert="5">5</button>
-<button data-insert="6">6</button>
-<button data-insert="+">+</button>
-<button data-insert="Ans">Ans</button>
+        <button data-insert="4">4</button><button data-insert="5">5</button>
+        <button data-insert="6">6</button><button class="operator" data-insert="+">+</button>
+        <button class="fn" data-insert="Ans">Ans</button>
 
-<button data-insert="1">1</button>
-<button data-insert="2">2</button>
-<button data-insert="3">3</button>
-<button data-insert=".">.</button>
-<button data-insert="abs(">abs</button>
+        <button data-insert="1">1</button><button data-insert="2">2</button>
+        <button data-insert="3">3</button><button class="operator" data-insert=".">.</button>
+        <button class="fn" data-insert="abs(">abs</button>
 
-<button data-insert="0">0</button>
-<button data-insert="00">00</button>
-<button data-action="sign">±</button>
-<button data-action="equals" class="equals">=</button>
-</div>
-<div id="history"></div>
-</section>
+        <button class="zero" data-insert="0">0</button>
+        <button data-insert="00">00</button>
+        <button class="operator" data-action="sign">±</button>
+        <button class="equals" data-action="equals">=</button>
+      </div>
 
-<section id="gameView" hidden>
-<h2>ENDGAME</h2>
-<p>Collect six stones. Avoid Thanos.</p>
-<canvas id="game" width="360" height="360"></canvas>
-<p id="gameStatus">Ready.</p>
-<button id="startGame" class="equals">START GAME</button>
-<div class="pad">
-<button data-dir="up">▲</button>
-<div>
-<button data-dir="left">◀</button>
-<button data-dir="down">▼</button>
-<button data-dir="right">▶</button>
-</div>
-</div>
-</section>
+      <div id="historyPanel" class="history hidden">
+        <div class="history-head">
+          <b>RECENT CALCULATIONS</b>
+          <button data-action="history-close">×</button>
+        </div>
+        <div id="historyList">No calculations yet.</div>
+      </div>
+    </section>
 
-<footer>Æ SYSTEMS · WEGZ EDITION</footer>
-</main>
+    <section id="gameView" class="view hidden">
+      <div class="game-heading">
+        <div><span class="eyebrow">INFINITY PROTOCOL</span><h1>ENDGAME</h1></div>
+        <div id="stoneCount">STONES 0 / 6</div>
+      </div>
+      <p class="game-help">Thanos is racing to collect the six stones. Chase him and claim them first.</p>
+      <canvas id="gameCanvas" width="360" height="360" aria-label="Endgame game board"></canvas>
+      <div class="game-actions">
+        <button id="startGame" class="equals">START / RESTART</button>
+        <div class="dpad">
+          <button data-dir="up">▲</button>
+          <div>
+            <button data-dir="left">◀</button>
+            <button data-dir="down">▼</button>
+            <button data-dir="right">▶</button>
+          </div>
+        </div>
+      </div>
+      <p id="gameMessage" class="game-message">Press START to play.</p>
+    </section>
+
+    <div id="rockOverlay" class="sticker-overlay" aria-hidden="true">
+      <div class="sticker-card">
+        <button class="close-sticker" data-close="rock">×</button>
+        <img src="https://i.pinimg.com/originals/14/39/7f/14397f00774928dd77dbb4df96c1bdb6.jpg" alt="The Rock raising his eyebrow">
+      </div>
+    </div>
+
+    <div id="gameOver" class="sticker-overlay" aria-hidden="true">
+      <div class="game-over-card">
+        <div id="snapScene" class="snap-scene">
+          <div class="snap-thanos" aria-hidden="true">🟣</div>
+          <div class="snap-title">THANOS</div>
+          <div class="snap-line">I AM INEVITABLE.</div>
+          <div class="snap-hand" aria-hidden="true">🤌</div>
+        </div>
+
+        <div id="rdjScene" class="rdj-scene hidden">
+          <div class="rdj-caption">DID I JUST LOSE TO CHIN OF THE CALLUS?</div>
+          <img src="chin.png" alt="Robert Downey Jr. as Iron Man">
+        </div>
+
+        <div id="ironWinScene" class="iron-win-scene hidden">
+          <div class="iron-win-title">I AM IRON MAN.</div>
+          <div class="iron-win-snap">✊</div>
+        </div>
+
+        <button id="playAgain">PLAY AGAIN</button>
+        <button id="closeGameOver">CLOSE</button>
+      </div>
+    </div>
+
+    <footer>Æ SYSTEMS <span>·</span> WEGZ EDITION</footer>
+  </main>
 </body>
 </html>
